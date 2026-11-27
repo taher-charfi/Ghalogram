@@ -82,7 +82,7 @@ Ghalograme_phase3/
 ├── README.md                      ← overview of the whole project
 ├── ARCHITECTURE.md                ← this document
 ├── ai/                            ← orange detection model: training, weights (PyTorch, ONNX, NCNN), test scripts
-├── hardware/                      ← the wand: CAD scripts, printed parts (STL), designs, photos
+├── hardware/                      ← the wand: printed parts (STL), assembly, CAD scripts, photos
 ├── docs/                          ← designed PDF of this guide and its sources, deliverables (docs/livrables/),
 │                                    grower request and orchard layout (docs/demande-et-verger/)
 └── software/

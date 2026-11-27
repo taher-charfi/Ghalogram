@@ -14,7 +14,7 @@ Ghalogram measures the crop on an orchard's trees before an on-tree sale ("vente
 |---|---|---|
 | [`software/`](software/) | **Software** | API server (estimation, photo analysis, Ed25519 sealing, PDF reports), web pages (grower request, report, verification, cooperative, back-office), Flutter field app, **wand program for the Raspberry Pi** (`software/wand_pi/`), the data contract between wand and software |
 | [`ai/`](ai/) | **Orange detection model** | YOLO11n trained on the "Oranges in the field" dataset: training notebook and results, weights (PyTorch, ONNX for the server, NCNN for the Raspberry Pi), test scripts for the laptop and the Pi |
-| [`hardware/`](hardware/) | **The wand** | Parametric CAD scripts, printed parts (STL, print plates), design pages (concepts, retained head, hinge, wiring), build photos |
+| [`hardware/`](hardware/) | **The wand** | The 3D-printed parts (STL) with what each one does, what to buy, assembly steps, photos of the assembled wand, parametric CAD source |
 | [`docs/`](docs/) | **Documents** | Challenge deliverables (Phase 1, 2.1, 2.2), architecture and features guide (PDF), grower request and orchard layout (FR) |
 
 ```
@@ -35,10 +35,9 @@ Ghalograme_phase3/
 │   └── pi/              the model on the Raspberry Pi with its camera
 ├── hardware/
 │   ├── cad/             CAD scripts (CadQuery) and their data (cad/out/)
-│   ├── designs/         generated design pages (open in a browser)
-│   ├── impression/      STL of every printed part and print plates
+│   ├── impression/stl/  STL of every printed part (described in hardware/README.md)
 │   ├── forearm_rest/    forearm rest (script + STL)
-│   └── photos/          printers, fixing, wiring, camera, phone holder
+│   └── photos/          the assembled wand, prints, fixing, wiring, phone holder
 └── docs/
     ├── livrables/       Phase 1.pdf · Phase 2.1.pdf · Phase 2.2.pdf
     ├── demande-et-verger/   grower request and orchard layout (FR)

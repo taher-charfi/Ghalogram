@@ -13,7 +13,7 @@ You can test three parts of it, from the quickest to the most complete:
 | **2** | The Android field app: how it was tested (APK on the operator's phone), how it works, screenshots; optionally run it from source | 5 min (reading) | optional: Flutter |
 | **3** | The wand program, without the hardware (simulation and tests) | 5 min | same as 1 |
 
-The physical wand is shown in the demo video and in [`hardware/`](hardware/) (design pages, printed parts, photos).
+The physical wand is shown in the demo video and in [`hardware/`](hardware/) (printed parts, assembly, photos of the assembled wand).
 
 ---
 
