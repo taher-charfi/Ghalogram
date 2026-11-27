@@ -1,4 +1,4 @@
-# Testing the Ghalogram prototype (guide for the jury)
+# Getting started: try the Ghalogram prototype
 
 **Ghalogram** measures the crop on the trees of a citrus orchard before an on-tree sale. An operator walks the
 orchard with a **wand** (camera + Raspberry Pi + button, Bluetooth) linked to an **Android app**. The **server**
@@ -13,7 +13,7 @@ You can test three parts of it, from the quickest to the most complete:
 | **2** | The Android field app: how it was tested (APK on the operator's phone), how it works, screenshots; optionally run it from source | 5 min (reading) | optional: Flutter |
 | **3** | The wand program, without the hardware (simulation and tests) | 5 min | same as 1 |
 
-The physical wand is shown in the demo video and in [`hardware/`](hardware/) (printed parts, assembly, photos of the assembled wand).
+The physical wand is described in [`hardware/`](hardware/): printed parts, assembly, photos of the assembled wand.
 
 ---
 
@@ -87,7 +87,8 @@ the phone shared its connection, the wand and a laptop running the server joined
    `/bo` (part 1).
 
 **See it without a phone**: screenshots of every screen in [`docs/report/img/`](docs/report/img/)
-(`field-*.jpg`: login, visits, prepare, walk, wand, sweep, result), the demo video, and the 12 sealed reports of
+(`field-*.jpg`: login, visits, prepare, walk, wand, sweep, result), the screens recorded in a real orchard
+([README, section 3](README.md#3-the-field-app)), and the 12 sealed reports of
 part 1, produced by the same upload path.
 
 **Run it yourself (optional, needs [Flutter](https://docs.flutter.dev/get-started/install) 3.x)**, with the

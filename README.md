@@ -12,9 +12,9 @@ counts into a report with **the kilograms on the trees, an honest 90 % range, a 
 the fruit**. Anyone holding the report can check that it was not changed. Cooperatives add up their members' reports
 into a volume they can safely promise to buyers.
 
-> **Jury: test the prototype in 5 minutes** — double-click **`start_demo.bat`** (Windows) or run
+> **Try it in 5 minutes** — double-click **`start_demo.bat`** (Windows) or run
 > **`./start_demo.sh`** (macOS / Linux), then open http://localhost:8000. Step-by-step tour, demo accounts, the field
-> app and the wand without hardware: **[JURY.md](JURY.md)**.
+> app and the wand without hardware: **[GETTING_STARTED.md](GETTING_STARTED.md)**.
 
 <p align="center">
   <img src="hardware/photos/canne_assemblee/01_canne_vue_ensemble.jpeg" width="32%" alt="The wand">
@@ -280,7 +280,7 @@ battery and a sealed head.
 
 ```
 Ghalograme_phase3/
-├── README.md · JURY.md · ARCHITECTURE.md · start_demo.bat · start_demo.sh
+├── README.md · GETTING_STARTED.md · ARCHITECTURE.md · start_demo.bat · start_demo.sh
 ├── software/
 │   ├── backend/         FastAPI server
 │   ├── web/             web pages served by the server
@@ -306,7 +306,7 @@ Ghalograme_phase3/
 ```
 
 **Run it** (Python 3.11+): `start_demo.bat` / `./start_demo.sh` installs the server, creates demo data (12 sealed
-reports through the real pipeline) and starts it; the guided tour is in [JURY.md](JURY.md). By hand:
+reports through the real pipeline) and starts it; the guided tour is in [GETTING_STARTED.md](GETTING_STARTED.md). By hand:
 
 ```bash
 cd software/backend
@@ -338,7 +338,7 @@ messages), [ai/README.md](ai/README.md), [hardware/README.md](hardware/README.md
 
 **Not in this repository**: the "Oranges in the field" dataset (≈ 800 MB, public, goes in `ai/data/`); Python
 environments and Flutter builds (rebuilt by the commands above); `software/backend/.env`, `.keys/`, `dev.db`,
-`media/` (secrets and local data, **never commit them**); the demo video (link in the Phase 3 submission).
+`media/` (secrets and local data, **never commit them**); videos (too large for the repository).
 
 **Licences**: the detector's weights come from Ultralytics YOLO11 (AGPL-3.0, recorded in the ONNX metadata); the
 licence of the final product must be decided before any commercial use.

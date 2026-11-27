@@ -39,7 +39,7 @@ cat <<'TXT'
     http://localhost:8000/bo      back-office    login admin@ghalogram.tn
     http://localhost:8000/c       cooperative    login elamal@example.tn
     http://localhost:8000/docs    API
-  Password of the demo accounts: printed above ("Demo data created"), also in JURY.md.
+  Password of the demo accounts: printed above ("Demo data created"), also in GETTING_STARTED.md.
   Phone app on the same Wi-Fi: server address = http://<this computer's IP>:8000
   Stop: Ctrl+C.
 

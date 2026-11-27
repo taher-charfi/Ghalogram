@@ -39,7 +39,7 @@ echo     http://localhost:8000/        home page ^(growers^)
 echo     http://localhost:8000/bo      back-office    login admin@ghalogram.tn
 echo     http://localhost:8000/c       cooperative    login elamal@example.tn
 echo     http://localhost:8000/docs    API
-echo   Password of the demo accounts: printed above ("Demo data created"), also in JURY.md.
+echo   Password of the demo accounts: printed above ("Demo data created"), also in GETTING_STARTED.md.
 echo   Phone app on the same Wi-Fi: server address = http://^<this PC's IP^>:8000 ^(ipconfig^)
 echo   Stop: close this window or Ctrl+C.
 echo.
@@ -48,6 +48,6 @@ exit /b 0
 
 :error
 echo.
-echo Something failed above. See JURY.md, section "If something goes wrong".
+echo Something failed above. See GETTING_STARTED.md, section "If something goes wrong".
 pause
 exit /b 1
