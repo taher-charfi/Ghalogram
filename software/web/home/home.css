@@ -1,0 +1,58 @@
+/* Home page (/). Uses the tokens of ../styles.css. */
+.home { display: grid; gap: 34px; }
+.home h2 { font-size: clamp(20px, 2.6vw, 24px); }
+.home h3 { font-size: 16px; }
+.home p { color: var(--ink-2); }
+
+/* hero: green gradient, text + real satellite view */
+.hm-hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 28px; align-items: center; background: var(--hero-bg); color: var(--hero-ink);
+  border-radius: var(--r-l); padding: clamp(22px, 4vw, 44px); box-shadow: var(--shadow); overflow: hidden; }
+.hm-hero-text { display: grid; gap: 14px; justify-items: start; min-width: 0; }
+.hm-eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--lime); }
+body[dir="rtl"] .hm-eyebrow { letter-spacing: 0; }
+.hm-hero h1 { font-size: clamp(27px, 4.2vw, 42px); line-height: 1.12; color: #fff; }
+.hm-hero .hm-lead { color: rgba(255,255,255,.86); font-size: 16px; max-width: 56ch; }
+.hm-hero .hm-note { color: rgba(255,255,255,.7); font-size: 13px; }
+.hm-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.hm-btn { background: linear-gradient(135deg, var(--citrus-2), var(--citrus-deep)); box-shadow: 0 10px 24px rgba(221,106,14,.35); font-size: 16px; padding: 14px 26px; }
+.hm-btn:hover { box-shadow: 0 14px 30px rgba(221,106,14,.45); }
+.hm-hero .btn.ghost { background: rgba(255,255,255,.14); color: #fff; }
+.hm-figure { margin: 0; display: grid; gap: 8px; min-width: 0; }
+.hm-figure img { width: 100%; height: auto; display: block; border-radius: var(--r-m); border: 3px solid rgba(255,255,255,.18); }
+.hm-figure figcaption { font-size: 12.5px; color: rgba(255,255,255,.72); }
+
+/* steps */
+.hm-sec { display: grid; gap: 16px; }
+.hm-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.hm-steps li { padding: 20px; display: grid; gap: 8px; align-content: start; }
+.hm-steps b { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--citrus-soft); color: var(--citrus-deep); font-family: var(--f-display); font-size: 16px; }
+.hm-steps p { font-size: 14px; }
+
+/* report + price */
+.hm-two { grid-template-columns: 1.3fr 1fr; }
+.hm-report, .hm-price, .hm-plain { padding: 24px; display: grid; gap: 14px; align-content: start; }
+.hm-report ul, .hm-price ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.hm-report li { display: flex; gap: 12px; align-items: flex-start; }
+.hm-report p { font-size: 14px; margin-top: 2px; }
+.hm-tick { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--lime-soft); color: var(--brand); }
+.hm-amount { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.hm-amount .num { font-family: var(--f-display); font-weight: 700; font-size: 44px; color: var(--ink); line-height: 1; }
+.hm-amount small { font-size: 15px; color: var(--ink-2); }
+.hm-price li { position: relative; padding-inline-start: 18px; font-size: 14.5px; }
+.hm-price li::before { content: ""; position: absolute; inset-inline-start: 0; top: .6em; width: 8px; height: 8px; border-radius: 50%; background: var(--citrus); }
+.hm-price .btn { justify-self: start; }
+.hm-plain p { font-size: 14.5px; }
+
+/* professionals: discreet links */
+.hm-pro { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 4px 2px; }
+.hm-pro a { color: var(--brand); font-weight: 600; font-size: 14px; text-underline-offset: 3px; }
+
+@media (max-width: 900px) {
+  .hm-hero, .hm-two { grid-template-columns: 1fr; }
+  .hm-steps { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 520px) {
+  .home { gap: 24px; }
+  .hm-steps { grid-template-columns: 1fr; }
+  .hm-cta .btn { flex: 1 1 100%; }
+}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Ghalogram</title>
+<meta name="description" content="Rapport de récolte Ghalogram, scellé et vérifiable.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<script>try { if (localStorage.getItem("ghalo-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}</script>
+<link rel="stylesheet" href="/web/styles.css">
+<link rel="stylesheet" href="/web/demande/demande.css">
+<link rel="stylesheet" href="/web/home/home.css">
+<link rel="icon" type="image/png" href="/web/logo-mark.png">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="logo" href="/">
+      <img src="/web/logo-mark.png" alt="" width="38" height="38">
+      <span>Ghalogram<small data-i18n="tagline"></small></span>
+    </a>
+    <button class="lang" id="langBtn" type="button"></button>
+    <button class="theme" id="themeBtn" type="button">
+      <svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 14.6A8.6 8.6 0 0 1 9.4 3a8.6 8.6 0 1 0 11.6 11.6Z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+    </button>
+  </div>
+</header>
+<main class="wrap" id="main" aria-live="polite"></main>
+<footer class="wrap foot"><span data-i18n="footer"></span></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="module" src="/web/app.js"></script>
+</body>
+</html>
