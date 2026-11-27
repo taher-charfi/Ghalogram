@@ -13,6 +13,12 @@ Photos of the assembled prototype: [`photos/canne_assemblee/`](photos/canne_asse
 
 ## 1. The parts to print (`impression/stl/`)
 
+<p align="center">
+  <img src="impression/apercu_pieces.png" width="100%" alt="Some of the printed parts, from their STL files">
+</p>
+<p align="center"><sub>Rendered from the STL files: 04 head box, 08 handle, 09 forearm rest, 01 tube plug and hinge
+fork, 16a phone ball joint</sub></p>
+
 Printer used: Raise3D Pro2 (bed 305 × 305 mm, every part fits). Common settings: **0.4 mm nozzle, 0.2 mm layers**.
 Material: PLA (PETG also works); bumpers preferably in TPU. Sizes are as laid on the bed (mm).
 

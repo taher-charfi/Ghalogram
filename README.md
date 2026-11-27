@@ -86,6 +86,12 @@ plastic parts are 3D-printed from our own CAD, written as Python code.
   "hidden fruit behind the leaves" fusion are **written and tested in simulation** (`imu.py`, `radar.py`,
   `fusion.py`, 13 tests); the sensors are not mounted on this prototype yet.
 
+<p align="center">
+  <img src="hardware/impression/apercu_pieces.png" width="100%" alt="Some of the printed parts, from their STL files">
+</p>
+<p align="center"><sub>A few of the 3D-printed parts, rendered from their STL files: head box, handle, forearm rest,
+tube plug with the hinge fork, phone ball joint</sub></p>
+
 **Make one**: [hardware/README.md](hardware/README.md) lists the **14 STL files** (18 printed pieces) with the role,
 size and print settings of each, what to buy, the screws, and the assembly in 9 steps. The CAD code in
 [`hardware/cad/`](hardware/cad/) regenerates every STL.
@@ -169,6 +175,31 @@ The same weights run in three places: `best_ncnn_model/` on the wand, `best.onnx
 Runtime, photos cut into tiles so small fruit keeps the scale the model learned), `best.pt` for training.
 **Weak point**: strong afternoon sun (more missed fruit); round orange objects can be taken for oranges. Next:
 retrain with images from Tunisian orchards, starting with those of the field trial.
+
+### Test on a real Tunisian orchard
+
+A photo and a 7-second video taken with a phone in a citrus orchard in Cap Bon, on the morning of the field trial
+(26 November 2026, overcast). The model had **never seen this orchard**: same weights, same settings as above.
+
+| Test | How | Result |
+|---|---|---|
+| Photo, 4032 × 3024 | server photo mode (whole photo + overlapping tiles, boxes cut at the tile edges merged) | **253 oranges detected**, mean confidence 0.70, 0.6 s on a laptop CPU |
+| Same photo, one pass | shrunk to 416 px, like one wand image | 78 oranges: small, distant fruit needs the tiles, or a closer camera (the wand) |
+| Video, 7 s, 212 images | wand pipeline (640 px images, ByteTrack, an orange counted once when tracked on ≥ 2 images) | **104 oranges counted**, up to 49 on one image, 19 ms per image on a laptop CPU |
+
+<p align="center">
+  <img src="docs/readme/verger-detection.jpg" width="62%" alt="253 oranges detected on one photo of a real tree">
+</p>
+<p align="center">
+  <img src="docs/readme/verger-video.jpg" width="49%" alt="Video frame, each orange keeps its tracking number">
+  <img src="docs/readme/verger-comptage.png" width="49%" alt="Count along the video">
+</p>
+<p align="center"><sub>253 oranges found on one photo, including small and partly hidden fruit · in the video each
+orange keeps its number from image to image · the count grows steadily as new fruit enters the image</sub></p>
+
+These are detections, not an accuracy figure: nobody counted these fruits by hand, and the video also sweeps the
+trees behind, so its count is not the crop of one tree. Hand counts and picked, weighed trees are the next step;
+these images will be the first Tunisian ones added to the training set.
 
 ---
 
