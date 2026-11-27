@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visserie de la canne</title>
+@@STYLE@@</head><body><div class="wrap">
+<h1>Visserie et boulons de la canne A2</h1>
+<p>La liste de tout ce qu'il faut acheter, puis une vue 3D où <b>chaque vis est à sa place</b>. Le curseur « Éclaté » sort les vis de leurs trous ; les boutons des tableaux vous amènent sur la vis concernée.</p>
+<nav><a href="#achat">1. Liste d'achat</a><a href="#vue3d">2. Vue 3D</a><a href="#zones">3. Où va chaque vis</a><a href="#percer">4. À percer / à régler</a></nav>
+
+<div class="stats">
+<div class="stat"><b>@@NSCREWS@@</b><span>vis et boulons posés sur la canne (hors écrous)</span></div>
+<div class="stat"><b>@@NREF@@</b><span>références à acheter</span></div>
+<div class="stat"><b>M2 à M5</b><span>diamètres utilisés</span></div>
+</div>
+
+<section class="card" id="achat"><h2>1. Liste d'achat</h2>
+<p class="small">« Utilisé » = ce que la canne consomme. « À acheter » = avec de la marge (vis perdues, pièces à réimprimer). Cochez au fur et à mesure dans le magasin.</p>
+<div class="tbl"><table><tr><th></th><th>Désignation</th><th>Utilisé</th><th>À acheter</th><th>Servent à</th></tr>@@BOMROWS@@</table></div>
+<p class="small">Têtes : cylindriques (type CHC) ou bombées, au choix. Inox ou acier zingué : peu importe. Un coffret assortiment M2 à M5 couvre la plupart des petites longueurs ; vérifiez-y les M4 × 30, M4 × 40 et M5 × 40, souvent absents.</p>
+<p class="small"><b>Pas des vis, mais à prendre au même rayon :</b> colliers rilsan (une vingtaine), gaine spirale Ø6–8 (30 cm), sangle velcro (40 à 50 cm), support de téléphone de vélo (Ø25 mm), forets Ø4,5 et Ø6, lime ronde, clé de 7.</p>
+</section>
+
+<section class="card" id="vue3d"><h2>2. Vue 3D : chaque vis à sa place</h2>
+<div class="chips">@@CHIPS@@</div>
+<p class="small">Glisser : tourner · molette : zoom · clic droit : déplacer · les pièces imprimées sont en transparence pour voir les vis · décochez dans la liste pour masquer une pièce.</p>
+<div class="zonebtn" id="zb"></div>
+<div id="v"></div></section>
+
+<section class="card" id="zones"><h2>3. Où va chaque vis</h2>
+<div class="tbl"><table><tr><th>Vis / boulon</th><th>Taille</th><th>Qté</th><th>Écrou</th><th>3D</th></tr>@@ZONEROWS@@</table></div>
+</section>
+
+<section class="card" id="percer"><h2>4. À percer et à régler avant de visser</h2>
+<ul>
+<li><b>Tube : trou Ø4,5 traversant</b> (2 parois) à 25 mm du bout, pour la vis M4 × 30 du bouchon. Les autres usinages du tube (fente avant 22 × 8,5, trou Ø6 sous la poignée) sont décrits dans la page du câblage.</li>
+<li><b>Charnière :</b> les trous sont imprimés un peu petits : les reprendre au foret Ø4 (goupille, boulon M4) et Ø5 (boulon M5).</li>
+</ul>
+<div class="warn"><b>Emplacements indicatifs.</b> La CAO des pièces imprimées n'a pas encore tous les trous :
+<ul>
+<li><b>Couvercle du boîtier (4 × M3 × 10)</b> : il faut des bossages d'angle et 4 trous.</li>
+<li><b>Raspberry Pi (4 × M2.5 × 6)</b> : il faut 4 bossages de 2 mm au fond de la tête.</li>
+<li><b>Cavaliers du boîtier (4 × M4 × 30)</b> : les écrous, dans le boîtier, ne laissent que ~2 mm avec la power bank ; prévoir une poche d'écrou dans la selle.</li>
+<li><b>Couvercle de la tête</b> : seule sa fixation par les vis du ventilateur est prévue ; son maintien n'est pas défini dans la CAO (à décider).</li>
+</ul></div>
+<p class="small">Les vis sont modélisées par cad/build_visserie.py, à partir des positions des trous de la CAO (charnière, colliers, façade caméra, ventilateur) ; longueurs à confirmer sur les pièces imprimées. Le support de téléphone est un support de vélo acheté : il a sa propre visserie.</p>
+</section>
+</div>
+<script>const PARTS = @@PARTS@@; const GROUPS = @@GROUPS@@; const PRESETS = @@PRESETS@@;</script>
+<script>@@VIEWER@@</script>
+<script>
+const V = GhaloViewer({el:'v', parts:PARTS, aspect:0.62, view:'iso', cam:PRESETS[0].cam, presets:PRESETS});
+function go(i, ex){ const g = GROUPS[i]; V.setCam(g.cam); V.setExplode(ex); V.flash(g.keys);
+  document.getElementById('vue3d').scrollIntoView({behavior:'smooth', block:'start'}); }
+// cases à cocher de la liste d'achat (mémorisées si possible)
+(function(){
+  let st = {}; try { st = JSON.parse(localStorage.getItem('ghalogram_visserie') || '{}'); } catch(e) {}
+  document.querySelectorAll('input[data-id]').forEach(c => {
+    const id = c.dataset.id, tr = c.closest('tr');
+    c.checked = !!st[id]; tr.classList.toggle('done', c.checked);
+    c.addEventListener('change', () => { st[id] = c.checked; tr.classList.toggle('done', c.checked);
+      try { localStorage.setItem('ghalogram_visserie', JSON.stringify(st)); } catch(e) {} });
+  });
+})();
+</script>
+</body></html>
