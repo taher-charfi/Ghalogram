@@ -1,0 +1,40 @@
+# ---------- secrets and local data: NEVER on GitHub
+software/backend/.env
+software/backend/.keys/
+software/backend/*.db
+software/backend/media/
+.env
+
+# ---------- environments, caches, build outputs (rebuilt locally)
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.ipynb_checkpoints/
+software/field_app/build/
+software/field_app/.dart_tool/
+software/field_app/.flutter-plugins-dependencies
+software/mock/out/
+
+# ---------- datasets and large media (see README "Not in this repository")
+ai/data/
+*.zip
+*.mp4
+*.MOV
+
+# ---------- raw screenshots for the PDF guide (compressed copies live in docs/report/img/)
+docs/report/shots/
+
+# ---------- local tools and editors
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+
+# ---------- internal notes (handoff for writing the report: real orchard location, field details)
+CONTEXTE_RAPPORT.md
