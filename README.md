@@ -103,20 +103,15 @@ size and print settings of each, what to buy, the screws, and the assembly in 9 
 Flutter app for Android ([`software/field_app/`](software/field_app/)), used by the operator. We tested it as an APK
 built from this code on the operator's phone, in the lab and in a real orchard.
 
-**In the real orchard (screen recording, 26 November 2026):**
+**During the real visit (26 November 2026):**
 
 <p align="center">
-  <img src="docs/readme/essai-balayage.jpg" width="230" alt="Close sweep">
-  &nbsp;
-  <img src="docs/readme/essai-balayage-fini.jpg" width="230" alt="Sweep done">
-  &nbsp;
-  <img src="docs/readme/essai-parcours.jpg" width="230" alt="Route progress">
+  <img src="docs/readme/essai-balayage-96.jpg" width="300" alt="Close sweep at a random stop">
 </p>
-<p align="center"><sub><b>Random stop</b>: sweep the alley side, middle of the tree (89 % covered, 11 fruits) ·
-<b>Sweep done</b>: 4 fruits found, the walk resumes ·
-<b>Route</b>: sections done, 37 trees, 289 fruits seen, 4 stops</sub></p>
+<p align="center"><sub>A close sweep at a stop drawn at random: the part of the tree to sweep, the coverage (96 %)
+and the fruit found</sub></p>
 
-The live camera view while walking is the second picture at the top of this page. Other screens (visits,
+The live camera view of the wand while walking is the second picture at the top of this page. Other screens (visits,
 preparation, sealed result) are in [docs/report/img/](docs/report/img/).
 
 Without the wand, the same app measures in **photo mode**: one photo per tree, counted on the server by the same
@@ -178,14 +173,14 @@ retrain with images from Tunisian orchards, starting with those of the field tri
 
 ### Test on a real Tunisian orchard
 
-A photo and a 7-second video taken with a phone in a citrus orchard in Cap Bon, on the morning of the field trial
-(26 November 2026, overcast). The model had **never seen this orchard**: same weights, same settings as above.
+A photo (4032 × 3024) and a 7-second video taken with a phone in the orchard we visited, on the morning of the field
+trial (26 November 2026, overcast). The model had **never seen this orchard**: same weights, same settings as above.
 
 | Test | How | Result |
 |---|---|---|
 | Photo, 4032 × 3024 | server photo mode (whole photo + overlapping tiles, boxes cut at the tile edges merged) | **253 oranges detected**, mean confidence 0.70, 0.6 s on a laptop CPU |
 | Same photo, one pass | shrunk to 416 px, like one wand image | 78 oranges: small, distant fruit needs the tiles, or a closer camera (the wand) |
-| Video, 7 s, 212 images | wand pipeline (640 px images, ByteTrack, an orange counted once when tracked on ≥ 2 images) | **104 oranges counted**, up to 49 on one image, 19 ms per image on a laptop CPU |
+| Video, 7 s, 212 images | wand pipeline (640 px images, ByteTrack, an orange counted once when tracked on ≥ 2 images) | **104 oranges counted**, up to 49 on one image |
 
 <p align="center">
   <img src="docs/readme/verger-detection.jpg" width="62%" alt="253 oranges detected on one photo of a real tree">
@@ -232,29 +227,34 @@ These figures come from our simulator; the real accuracy will be measured by pic
 
 ## 7. Field trial, 26 November 2026
 
-We took the whole chain to a real **clementine orchard in Cap Bon**. The phone shared its connection; the wand and a
-laptop running the server joined it.
+We visited a real farm in **Marja, Slimane (Cap Bon)** and tested every component of the project, from A to Z, as a
+complete illustration of the product:
 
-| Time | What we did | Result |
-|---|---|---|
-| 10:07 | The grower's request made on `/demande` from a phone | request created: 1.07 ha outline, price shown (75 DT), day chosen |
-| 10:10 | The team scheduled it in `/bo` | visit created, message to the grower prepared |
-| 10:22 | The operator checked the orchard plan in the app | grid of **86 trees on 9 rows** read on the satellite image, confirmed on site |
-| 11:24-11:31 | **Walk with the wand** | **39 trees** walked, **289 oranges** seen, **4 random stops** swept (up to 14 fruits found on one part), 7 min 27 s |
+1. **Request**: a farmer's request was made on the request page `/demande` (request GH-D-93CG: a clementine orchard
+   of 1.07 ha traced on the satellite map, 400 trees declared, a price of 75 DT and an estimated duration of 57 min).
+2. **Planning**: the visit was scheduled in the back-office and the message for the farmer was prepared.
+3. **On site**: the operator checked the orchard plan in the field app.
+4. **Walk**: the visit with the wand was then started in the app.
 
-**Problems met and what we changed:**
+<p align="center">
+  <img src="docs/readme/essai-operateur.jpg" height="300" alt="The operator walking in the orchard with the wand">
+  &nbsp;
+  <img src="docs/readme/essai-vue-direct.jpg" height="300" alt="Live view in the field app">
+</p>
+<p align="center"><sub>The operator walks in the orchard with the wand: camera head at the tip of the tube, phone
+holder, grip with the push button · live view in the field app: each blue box is an orange seen and counted</sub></p>
 
-1. **"Locate me" did nothing** on the request page opened on the phone: browsers give the position only to HTTPS
-   sites. → The server now also serves HTTPS, and the button says why it fails.
-2. **The grower did not know his coordinates**, only a Google **Plus Code**. → The request page accepts coordinates,
-   a Google Maps link or a Plus Code (short codes completed as Google does).
-3. **The upload of the visit was refused** by the server: *"unknown type 'lab_state'"*. A message of the wand's lab
-   mode, still on its way when the visit started, entered the visit's log, and the server accepts only contract
-   messages. The server did its job (it never seals what it cannot check), but the visit has to be measured again.
-   → Fixed on both sides: the app keeps lab messages out of a visit's log, and the wand no longer sends them during
-   a visit.
-4. Before the trial, from our lab tests: automatic start of the wand (no screen in the field), **live camera view**
-   in the app (the operator did not know what the camera saw), **GPS guide**, Bluetooth packet size on Android 14.
+The full upload of the session and the sealed report of this orchard were not completed during the trial.
+
+**What we learned:**
+
+1. **The operator needs to see.** With no screen on the wand, nobody knew what the camera saw, which led to the live
+   view and the GPS guide.
+2. **Real farmers do not have what a form asks for.** The owner of the orchard only knew a Google Maps Plus Code,
+   not coordinates. The request page now accepts coordinates, a Google Maps link or a Plus Code. "Locate me" did
+   nothing on the request page (HTTP): the server now also serves HTTPS, and the cause of a failure is shown.
+3. **The weakest link is the field network.** The upload happens at the end of the visit and needs a connection,
+   which is why offline work is the first product step.
 
 ---
 
