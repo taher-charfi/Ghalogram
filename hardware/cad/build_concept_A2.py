@@ -2,9 +2,7 @@
 """Concept A2 « tête active renforcée » : poignée corrigée AU-DESSUS du tube (alignée avec l'avant-bras,
 comme un détecteur de métaux), bouton sur le dessus de la poignée sous le pouce, pare-chocs de tête,
 silhouette fantôme de l'avant-bras et de la main pour montrer la prise en main.
-Usage : python cad/build_concept_A2.py  ->  ghalogram_canne_concept_A2.html"""
-import json
-import math
+Used by build_A2_retenue.py (no output of its own)."""
 import os
 import sys
 
@@ -68,25 +66,6 @@ def head_bumpers():
     return s.cut(box)
 
 
-def ghost_arm():
-    """Avant-bras + main (silhouette indicative, homme 1,70 m) : non compté dans les masses."""
-    zc = PP.R_TUBE + PP.COLLAR_T + 3.0 + P.CUFF_R
-    r_el, r_wr = 40.0, 27.0
-    z_arm = zc - P.CUFF_R + r_el                     # avant-bras posé au fond du berceau
-    x_wr, x_el = -45.0, -300.0
-    arm = (cq.Workplane("YZ").circle(r_el).workplane(offset=x_wr - x_el).circle(r_wr).loft()
-           .translate((x_el, 0, z_arm)))
-    # poing fermé autour de la poignée : anneau épais
-    zf = 55.0
-    fist = (cq.Workplane("XY").rect(P.GRIP_D + 34, P.GRIP_W + 30).extrude(80).edges("|Z").fillet(18)
-            .cut(cq.Workplane("XY").rect(P.GRIP_D + 1, P.GRIP_W + 1).extrude(80))
-            .translate((0, 0, zf - 40)))
-    fist = _grip_frame(fist)
-    thumb = _grip_frame(cq.Workplane("XY").box(34, 16, 14).edges().fillet(5)
-                        .translate((-14, 6, GRIP_UP_H + 9)))
-    return arm.union(fist).union(thumb)
-
-
 def concept_A2():
     parts = []
     for p in B.concept_A():
@@ -100,36 +79,3 @@ def concept_A2():
     parts.append(B.Part("bumpers", "Pare-chocs de tête (TPU ou PETG)", head_bumpers(), "#e07b39", group="head",
                         explode=(120, 0, 0)))
     return parts
-
-
-if __name__ == "__main__":
-    parts = concept_A2()
-    st = B.stats(parts, "A2")
-    print("A2 : masse %d g, CG %d mm, moment %.2f N·m, tête %d g, appui %.1f kgf"
-          % (st["mass_total"], st["cg_x"], st["moment_hand"], st["head_mass"], st["cuff_force_kgf"]))
-    # collisions
-    for i, p in enumerate(parts):
-        for q in parts[i + 1:]:
-            try:
-                v = p.solid.intersect(q.solid).val().Volume()
-            except Exception:
-                v = -1
-            if v > 1.0:
-                print("  collision %s x %s : %.0f mm3" % (p.key, q.key, v))
-    arm = B.Part("arm", "Avant-bras et main de l'opérateur (silhouette)", ghost_arm(), "#e8b996", mass=0, kind="human",
-                 explode=(0, 0, 0))
-    allp = parts + [arm]
-    jparts = [dict(key=p.key, label=p.label, color=p.color, group=p.group, kind=p.kind, mass=round(p.mass, 1),
-                   explode=p.explode, bbox=[round(b, 1) for b in p.bbox], mesh=p.mesh_b64()) for p in allp]
-    printed = "".join("<tr><td>%s</td><td>%d × %d × %d</td><td>%d g</td></tr>" % (l, *bb, m) for l, m, bb in st["printed"])
-    viewer = open(os.path.join(HERE, "viewer.js"), encoding="utf-8").read()
-    html = open(os.path.join(HERE, "a2_template.html"), encoding="utf-8").read()
-    rep = {"@@MASS@@": "%d" % st["mass_total"], "@@CG@@": "%d" % st["cg_x"], "@@MOM@@": ("%.1f" % st["moment_hand"]).replace(".", ","),
-           "@@CUFF@@": ("%.1f" % st["cuff_force_kgf"]).replace(".", ","), "@@HEAD@@": "%d" % st["head_mass"],
-           "@@PRINT@@": "%d" % st["print_mass"], "@@ROWS@@": printed, "@@HINGE@@": json.dumps([PP.PIVOT_X, 0, 0]),
-           "@@DATA@@": json.dumps(jparts), "@@VIEWER@@": viewer}
-    for k, v in rep.items():
-        html = html.replace(k, v)
-    out = os.path.join(ROOT, "designs", "ghalogram_canne_concept_A2.html")
-    open(out, "w", encoding="utf-8").write(html)
-    print("écrit", out, round(os.path.getsize(out) / 1e6, 2), "Mo")

@@ -103,24 +103,6 @@ def wing_nut():
     return hexn.union(ny).cut(cq.Workplane("XY").center(px, 0).circle(2.4).extrude(20).translate((0, 0, zb - 10)))
 
 
-def lock_bolt(hole=(0.0, -IDX_R)):
-    """PLAN B : boulon M4 x 40 + écrou dans un 2e trou aligné -> tête bloquée par 2 axes."""
-    px = pivot_x()
-    dx, dy = hole
-    zt = PP.TONGUE_W / 2 + GAP + EAR_T
-    b = cq.Workplane("XY").center(px + dx, dy).circle(1.95).extrude(2 * zt + 6).translate((0, 0, -zt - 5))
-    head = cq.Workplane("XY").center(px + dx, dy).polygon(6, 7.5).extrude(2.8).translate((0, 0, zt))
-    nut = cq.Workplane("XY").center(px + dx, dy).polygon(6, 7.9).extrude(3.2).translate((0, 0, -zt - 3.2))
-    return b.union(head).union(nut)
-
-
-def aligned_holes(deg):
-    """Trous des oreilles alignés avec un trou de la languette quand la tête est tournée de `deg`."""
-    a = math.radians(deg)
-    rot = [(x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)) for x, y in index_holes_tongue()]
-    return [e for e in index_holes_ear() if any(abs(e[0] - r[0]) < 0.01 and abs(e[1] - r[1]) < 0.01 for r in rot)]
-
-
 # ---------------------------------------------------------------- languette SÉPARÉE + logement à l'arrière de la tête
 SOCK_D, SOCK_IN, SOCK_T = 8.0, 8.2, 4.0      # profondeur du logement, demi-largeur intérieure, épaisseur des joues
 

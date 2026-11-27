@@ -1,10 +1,8 @@
 # -*- coding: utf-8 -*-
 """Câblage de la canne A2 retenue en 3D : power bank -> tube -> tête, bouton + LED -> tube -> tête.
-Usage : python cad/build_cablage.py  ->  ghalogram_canne_cablage.html"""
-import json
+Used by build_impression.py: assembly() gives every part in place (tube machining, power-bank box window)."""
 import math
 import os
-import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,7 +18,6 @@ import build_concepts as B
 import build_concept_A2 as A2
 import build_heads_A2 as H
 import etude_cablage as E
-import numpy as np
 
 D_INNER = (H.DEFAULT_INNER[0], H.DEFAULT_INNER[1] + 10, H.DEFAULT_INNER[2])
 COL_USB, COL_WIRE, COL_FAN, COL_BUNDLE = "#1c1c1c", "#e67e22", "#c0392b", "#3d3d3d"
@@ -40,12 +37,6 @@ def polytube(pts, r):
     for p in pts[1:-1]:
         s = s.union(cq.Workplane("XY").add(cq.Solid.makeSphere(r, p, angleDegrees1=-90, angleDegrees2=90)))
     return s
-
-
-def rot_z(p, deg, c):
-    a = math.radians(deg)
-    x, y = p[0] - c[0], p[1] - c[1]
-    return (c[0] + x * math.cos(a) - y * math.sin(a), c[1] + x * math.sin(a) + y * math.cos(a), p[2])
 
 
 def grip_to_world(p):
@@ -162,112 +153,3 @@ def assembly():
                       HI.cable_guide(HI.GUIDE_FZ, (0.0, 0.0, -1.0)), "#16a085", explode=(0, 0, -40)))
     cab, keys = cables(g, pb_box)
     return out + cab, keys, g
-
-
-def main():
-    parts, keys, g = assembly()
-    # vérification : les câbles ne traversent pas les pièces solides (hors pièces transparentes qui les contiennent)
-    solid_keys = {"yoke", "bolt", "nut", "pin", "hpin", "bumpers", "collar_c", "pi", "fan", "camera", "heatsink", "radar",
-                  "trap", "tongue", "tscrew", "powerbank", "phone", "phone_mount", "button", "status_led"}
-    cab_now = [p for p in parts if p.kind == "cable" and p.key not in ("loop90", "loopm90")]
-    hits = []
-    for c in cab_now:
-        for s in parts:
-            if s.key in solid_keys:
-                try:
-                    v = c.solid.intersect(s.solid).val().Volume()
-                except Exception:
-                    v = 0
-                if v > 3.0 and (c.key, s.key) not in EXPECTED:
-                    hits.append("%s × %s : %.0f mm³" % (c.key, s.key, v))
-    print("contacts câbles / pièces :", hits or "aucun")
-    js = [dict(key=p.key, label=p.label, color=p.color, group=p.group, kind=p.kind, mass=round(p.mass, 1),
-               explode=p.explode, bbox=[round(b, 1) for b in p.bbox], mesh=p.mesh_b64(0.2, 0.3),
-               ghost=bool(getattr(p, "ghost", False))) for p in parts]
-    style = re.search(r"<style>.*?</style>", open(os.path.join(ROOT, "designs", "ghalogram_canne_tetes_A2.html"), encoding="utf-8").read(), re.S).group(0)
-    style = style.replace("</style>", ".steps{counter-reset:s;list-style:none;margin:6px 0;padding:0}.steps li{counter-increment:s;position:relative;padding:6px 0 6px 40px}"
-                          ".steps li:before{content:counter(s);position:absolute;left:0;top:5px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--card);font-weight:700;display:flex;align-items:center;justify-content:center}"
-                          ".two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}"
-                          ".warn{border-left:4px solid #d68910}</style>")
-    viewer = open(os.path.join(HERE, "viewer.js"), encoding="utf-8").read()
-    px, hx, xs = g["px"], g["hx"], g["xs"]
-    presets = [dict(label="Canne entière", cam=dict(az=0.75, el=0.45, dist=1500, tgt=[350, 0, 0])),
-               dict(label="Zoom arrière (power bank)", cam=dict(az=2.3, el=0.35, dist=330, tgt=[-190, 0, -20])),
-               dict(label="Zoom poignée", cam=dict(az=2.6, el=0.4, dist=260, tgt=[0, 0, 50])),
-               dict(label="Zoom avant (sortie + boucle)", cam=dict(az=-0.8, el=-0.2, dist=300, tgt=[px, 0, -30])),
-               dict(label="Zoom dans la tête", cam=dict(az=0.5, el=0.9, dist=260, tgt=[g["x0"] + 50, 0, 0]))]
-    html = """<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Câblage de la canne</title>
-%(style)s</head><body><div class="wrap">
-<h1>Câblage de la canne A2 : de la power bank et de la poignée jusqu'au Pi</h1>
-<p>Deux câbles seulement, tous les deux <b>à l'intérieur du tube</b> : le <span class="sw" style="background:#1c1c1c"></span><b>câble USB</b> d'alimentation et les <span class="sw" style="background:#e67e22"></span><b>4 fils</b> du bouton et de la LED. Ils ressortent ensemble sous l'avant du tube, réunis dans une <span class="sw" style="background:#3d3d3d"></span><b>gaine spirale</b>, passent dans un <b>anneau sous l'axe de la charnière</b>, font une <b>boucle libre en U</b> et remontent dans la tête par son fond. <b>Rien n'est imprimé dans la boucle : c'est le câble lui-même</b> ; la seule pièce imprimée est le guide vert (collier + bras + anneau).</p>
-<section class="card"><h2>Vue 3D</h2>
-<p class="small">Les boîtiers, le tube et la poignée sont <b>transparents</b> pour voir les câbles (case « Pièces opaques » pour les rendre pleins). Boutons de cadrage : canne entière, arrière, poignée, avant, dans la tête. Boutons « Tête » : la boucle de mou change de forme selon l'orientation.</p>
-<div id="v"></div></section>
-<div class="two">
-<section class="card"><h2>Le trajet, étape par étape</h2>
-<ol class="steps">
-<li><b>Power bank</b> (boîtier sous le tube, derrière la main) : la prise <b>USB-A</b> sort par une <b>fenêtre de 18 × 10 mm</b> à l'arrière du boîtier. Cette fenêtre sert aussi à recharger la power bank sans rien démonter.</li>
-<li>Le câble USB remonte et entre dans le tube par <b>son extrémité arrière, laissée ouverte</b>. Un collier rilsan le tient à la sortie du boîtier.</li>
-<li>Il parcourt <b>tout le tube</b> (≈ 1,1 m), avec les 4 fils.</li>
-<li><b>Poignée</b> : les 4 fils partent du bouton et de la LED, descendent dans le <b>canal Ø6</b> de la poignée et entrent dans le tube par un <b>trou Ø6 percé sur le dessus du tube</b>.</li>
-<li><b>À l'avant</b>, 40 à 62 mm derrière le bout du tube, les deux câbles ressortent par une <b>fente de 22 × 8,5 mm sous le tube</b>. On les réunit dans une <b>gaine spirale</b> (elle s'enroule après coup).</li>
-<li><b>Partie fixe (≈ 9 cm)</b> : le faisceau longe le <b>bras du guide imprimé</b> (vert), ≈ 1 cm sous le tube, attaché par 2 rilsans, puis plonge dans l'<b>anneau en C</b> placé exactement <b>sous le boulon de la charnière</b> (on l'y clipse par le côté).</li>
-<li><b>Boucle libre (≈ 10 cm, le câble lui-même)</b> : sous l'anneau, le faisceau fait un U et remonte vers la tête. Comme il sort de l'anneau <b>dans l'axe</b>, le U tourne d'un bloc avec la tête : <b>même forme et même longueur</b> à 0°, 90° gauche et 90° droite, jamais tendu (boutons « Tête » de la vue 3D).</li>
-<li>Le faisceau entre dans la tête par une <b>fente de 14 × 8,5 mm dans le fond</b>, côté arrière gauche. Le câble USB monte, longe le <b>flanc gauche</b> et se branche sur le Pi par un <b>adaptateur USB-C coudé à 90°</b> (une prise droite ne tient pas entre le Pi et la paroi).</li>
-<li>Les 4 fils montent sous le couvercle, passent <b>au-dessus des prises USB-A</b>, longent le <b>flanc droit</b> et se branchent par des <b>embouts Dupont</b> sur les broches 2, 11, 12 et 14. Les 2 fils du ventilateur vont sur les broches 4 et 6.</li>
-</ol></section>
-<section class="card"><h2>Branchements sur le Pi</h2>
-<div class="tbl"><table style="min-width:0"><tr><th>Élément</th><th>Où sur le Pi</th></tr>
-<tr><td>Alimentation</td><td>prise USB-C (par l'adaptateur coudé)</td></tr>
-<tr><td>Caméra</td><td>connecteur caméra, nappe 15 cm (reste dans la tête)</td></tr>
-<tr><td>Ventilateur</td><td>broche 4 (5 V) + broche 6 (GND)</td></tr>
-<tr><td>LED d'état</td><td>broche 2 (5 V) + broche 12 (GPIO18) ; masse commune</td></tr>
-<tr><td>Bouton</td><td>broche 11 (GPIO17) ; masse commune</td></tr>
-<tr><td>Masse commune (LED + bouton, reliées sur la plaquette de la poignée)</td><td>broche 14 (GND) ; la broche 9 reste en réserve</td></tr></table></div>
-<h3>Ordre de montage</h3>
-<ol class="steps">
-<li>Usiner le tube : fente avant et trou Ø6 sous la poignée (perceuse + lime, ébavurer).</li>
-<li>Glisser une <b>ficelle de tirage</b> dans le tube. Y scotcher la prise USB-C droite et les 4 fils (sans embouts Dupont côté Pi), entrer par l'<b>arrière</b>, et tirer jusqu'à la fente avant.</li>
-<li>Les 4 fils côté poignée ressortent par le trou Ø6 (les attraper avec un crochet), puis passent dans la poignée.</li>
-<li>Monter le guide (collier + bras) sur le tube et la fourche. Enrouler la gaine spirale, attacher la partie fixe au bras (2 rilsans), <b>clipser</b> le faisceau dans l'anneau en C. Passer les câbles dans la fente du fond de la tête, sertir les embouts Dupont, brancher l'adaptateur coudé sur le Pi <b>puis</b> la prise du câble.</li>
-<li>Laisser <b>10 cm</b> de faisceau entre l'anneau et la tête, vérifier la boucle dans les 3 positions, <b>puis</b> serrer les rilsans.</li>
-</ol></section></div>
-<div class="two">
-<section class="card"><h2>Ce que ça ajoute à l'impression</h2>
-<ul>
-<li><b>Pièce modifiée</b> : le collier passe-câble devient <b>collier + bras + anneau en C</b> (une seule pièce imprimée, verte). Rien à percer dans la fourche.</li>
-<li><b>Tête</b> : fente d'entrée 14 × 8,5 mm <b>dans le fond</b> ; intérieur 32 mm de haut (+4 mm pour les Dupont) ; Pi décalé de 4 mm pour l'adaptateur coudé.</li>
-<li><b>Boîtier power bank</b> : fenêtre arrière 18 × 10 mm. Sa position exacte dépend de la power bank (Q11).</li>
-<li><b>Goupille d'indexage</b> raccourcie à 34 mm : elle ne dépasse plus sous la fourche (place pour le câble).</li>
-<li><b>Plateau d'essai</b> : j'ajoute une éprouvette « fente d'entrée » pour vérifier que <b>votre</b> prise USB-C passe.</li>
-</ul></section>
-<section class="card warn"><h2>Deux points à tester tôt</h2>
-<ul>
-<li><b>Chute de tension</b> : un câble USB de 2 m trop fin fait redémarrer le Pi. Prendre un câble marqué <b>« 3A »</b> ; vérifier avec <code>vcgencmd get_throttled</code> (doit répondre <code>0x0</code>) pendant la détection.</li>
-<li><b>Signal de la LED sur 1,2 m</b> : résistance 330 Ω en série sur DATA et condensateur 100 µF entre 5 V et GND, <b>soudés sur la plaquette de la poignée</b>, au plus près de la LED. Si elle reste capricieuse : simple LED à la place, sans toucher à la poignée.</li>
-</ul>
-<h3>À acheter</h3>
-<ul><li>Câble USB-A → USB-C, 3 A, 2 m · adaptateur USB-C coudé 90° (mâle/femelle)</li>
-<li>Petit câble 4 conducteurs (≈ 1,5 m) ou 4 fils souples · embouts Dupont femelles · <b>gaine spirale Ø6–8 (≈ 30 cm)</b></li>
-<li>Colliers rilsan · ficelle de tirage · résistance 330 Ω · condensateur 100 µF</li></ul></section></div>
-<p class="small">%(check)s Généré par cad/build_cablage.py (CadQuery). Trajets des câbles représentatifs ; longueurs à ajuster au montage.</p>
-</div>
-<script>const PARTS = %(parts)s;</script>
-<script>%(viewer)s</script>
-<script>GhaloViewer({el:'v', parts:PARTS, hinge:[%(px).1f,0,0], yawModes:true, aspect:0.6, view:'iso',
- hidden:['loop90','loopm90','arm'], yawShow:%(yawshow)s, presets:%(presets)s,
- toggles:[{label:'Pièces opaques', keys:%(ghost)s, opaque:true}],
- cam:%(cam0)s});</script>
-</body></html>""" % dict(style=style, parts=json.dumps(js), viewer=viewer, px=px, yawshow=json.dumps(keys),
-                         presets=json.dumps(presets), ghost=json.dumps(sorted(GHOST)), cam0=json.dumps(presets[0]["cam"]),
-                         check=("Vérification CAO : les câbles ne traversent aucune pièce pleine." if not hits else
-                                "Contacts câbles / pièces à revoir : " + "; ".join(hits) + "."))
-    out = os.path.join(ROOT, "designs", "ghalogram_canne_cablage.html")
-    open(out, "w", encoding="utf-8").write(html)
-    print("écrit", out, round(os.path.getsize(out) / 1e6, 2), "Mo")
-
-
-if __name__ == "__main__":
-    main()

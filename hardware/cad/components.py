@@ -65,15 +65,6 @@ def ribbon(length, thickness=0.3):
     return cq.Workplane("XY").box(length, P.CAM_RIBBON_W, thickness, centered=(False, True, True))
 
 
-def ribbon_loop(radius, width=None, angle=180.0, thickness=0.4):
-    """Portion de nappe pliée : arc de rayon `radius` (axe Y), ouverture `angle` degrés."""
-    w = width or P.CAM_RIBBON_W
-    return (cq.Workplane("XZ").center(0, 0)
-            .circle(radius + thickness / 2).circle(max(radius - thickness / 2, 0.1))
-            .extrude(w / 2, both=True)
-            .intersect(cq.Workplane("XY").box(2 * radius + 2, w + 2, radius + 1, centered=(True, True, False))))
-
-
 def power_bank():
     return cq.Workplane("XY").box(P.PB_L, P.PB_W, P.PB_T).edges("|X").fillet(min(5.0, P.PB_T / 2 - 0.5))
 

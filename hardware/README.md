@@ -8,8 +8,7 @@ Photos of the assembled prototype: [`photos/canne_assemblee/`](photos/canne_asse
 | Folder | Content |
 |---|---|
 | `impression/stl/` | **The 3D-printed parts**, one STL per part, already oriented for printing (table below) |
-| `forearm_rest/` | Alternative forearm rest with a split clamp: `forearm_rest.stl` (+ its parametric script) |
-| `cad/` | Parametric source in Python (CadQuery) that generates the STL; `params.py` holds every dimension; `cad/step/` the phone-holder ball joint in STEP |
+| `cad/` | The 3D design as code (Python, CadQuery): it generates every STL (section 4); `cad/step/` the phone-holder ball joint in STEP |
 | `photos/canne_assemblee/` | Photos of the assembled wand |
 
 ## 1. The parts to print (`impression/stl/`)
@@ -31,18 +30,15 @@ Material: PLA (PETG also works); bumpers preferably in TPU. Sizes are as laid on
 | 10 | `10_ebox.stl` | Power-bank box | 1 | Under the tube behind the hand; rear window for the USB-A plug and recharging | 100 × 34 × 73 | 3 · 25 % | yes (≈ 22 cm²) |
 | 11 | `11_ebox_lid.stl` | Power-bank box lid | 1 | Closes the box (4 × M3) | 100 × 73 × 4 | 3 · 25 % | none |
 | 12 | `12_caps.stl` | Clamping saddles | 2 | Clamp the power-bank box on the tube (2 × M4 each) | 39 × 17 × 16 | 4 · 50 % | none, 5 mm brim |
-| 13 | `13_phone_mount.stl` | Phone holder (backup) | 1 | Print only if no bike phone holder is available | 112 × 81 × 99 | 3 · 30 % | yes (≈ 6 cm²), 5 mm brim |
-| 14 | `14_jauge_tube_collier.stl` | Tube gauge, ring | 1 | Small ring to print first and slide on the real tube: checks the outer diameter used by the clamps | 33 × 35 × 9 | 3 · 20 % | none |
-| 15 | `15_jauge_tube_bouchon.stl` | Tube gauge, plug | 1 | Small plug to push into the tube: checks the inner diameter before printing part 01 | 28 × 28 × 18 | 3 · 20 % | none |
 | 16a | `16a_rotule_tige_base.stl` | Phone-holder ball joint + lower half-ring | 1 | Ø15 mm ball (fits the bought bike holder) on a stem, with the lower half of a ring around the tube and 4 trapped M4 nuts | 30 × 56 × 39 | 4 · 40 % | under the ball |
 | 16b | `16b_rotule_bague_haut.stl` | Phone-holder upper half-ring | 1 | Closes the ring around the tube; 16a + 16b are clamped by 4 × M4 | 30 × 56 × 16 | 4 · 40 % | none |
 
-17 files, 20 pieces, about 0.7 kg of PLA if printed solid (much less with the infill above).
-Print order: first the gauges 14-15 (a few minutes, they confirm the tube), then the small hinge parts 01-03 (if
-one fails it is seen early and costs little), then the head 04-07, the handle 08, and the rest.
+14 files, 18 pieces, about 0.6 kg of PLA if printed solid (much less with the infill above).
+Print order: first the small hinge parts 01-03 (if one fails it is seen early and costs little), then the head
+04-07, the handle 08, and the rest.
 
 **Dimensions to check before printing.** The parts that wrap the tube (01, 03, 08, 09, 10, 12, 16a/b) are drawn for
-a **Ø25 × 1.5 mm tube**; part 13 for a 160 × 75 × 8.5 mm phone. With another tube, change the tube values in
+a **Ø25 × 1.5 mm tube** (measure yours first). With another tube, change the tube values in
 `cad/params.py` and regenerate (section 4).
 
 **After printing.** Screw holes are printed slightly undersized on purpose: open them with a drill, Ø3.2 for M3,
@@ -99,21 +95,37 @@ a **Ø25 × 1.5 mm tube**; part 13 for a 160 × 75 × 8.5 mm phone. With another
    2 saddles **12** (4 × M4 × 30), close with **11** (4 × M3 × 10). The USB cable runs along the tube in the spiral
    sleeve to the Pi (90° USB-C adapter).
 7. **Forearm rest.** Clamp **09** behind the handle (2 × M4 × 16), thread the Velcro strap through the slots.
-   (`forearm_rest/forearm_rest.stl` is a variant with a split clamp and one M4 bolt.)
 8. **Phone holder.** Close **16a + 16b** around the tube in front of the handle (4 × M4 × 20), snap the bike holder
-   on the Ø15 ball and turn the phone towards the operator. (**13** is the backup holder.)
+   on the Ø15 ball and turn the phone towards the operator.
 9. **Check.** Power on: the Pi starts the wand program (`software/wand_pi/`), the phone app finds the wand over
    Bluetooth, and a short press on the button counts a tree.
 
-## 4. Regenerate the STL (optional)
+## 4. The 3D design as code (`cad/`)
+
+Every part is drawn in Python with [CadQuery](https://cadquery.readthedocs.io), so a dimension changed in one place
+updates all the parts that depend on it.
 
 ```bash
 pip install cadquery
 cd hardware
-python cad/build_impression.py      # parts 01-13 -> impression/stl/
-python cad/build_rotule_tige.py     # parts 16a, 16b -> impression/stl/ + cad/step/
+python cad/build_impression.py      # parts 01-12 -> impression/stl/ (each part alone, oriented for printing)
+python cad/build_rotule_tige.py     # parts 16a, 16b -> impression/stl/ + cad/step/*.step
 ```
-All dimensions are in `cad/params.py` (tube diameter, phone size, clearances).
+
+| File | Role |
+|---|---|
+| `params.py` | **every dimension**: tube Ø25 × 1.5, Raspberry Pi, camera, power bank, phone, button, wall thickness, clearances |
+| `components.py` | the bought components at their real size (Pi 4, camera, fan, power bank, phone, button, tube), to fit the parts around them |
+| `printed_parts.py` | the printed parts: clamps on the tube, handle, forearm rest, power-bank box and lid, saddles, head box and lid |
+| `hinge_index.py` | the indexed hinge: fork, tongue, index holes (0°, 90° left, 90° right), cable guide, tube machining |
+| `build_concepts.py` | `Part` (solid, mass, centre of gravity) and the parts common to the whole wand |
+| `build_concept_A2.py`, `build_heads_A2.py` | the handle on top of the tube, the corner bumpers, the ventilated head with the radar slot |
+| `build_A2_retenue.py` | the final wand: handle with button and status LED, head, hinge |
+| `etude_cablage.py`, `build_cablage.py` | cable paths (power bank → tube → head, button → head) and the cuts they need in the tube and the power-bank box |
+| `build_impression.py` | takes every printed part from the assembly, chooses its printing orientation (largest flat face down, least overhang) and writes the STL |
+| `build_rotule_tige.py` | the phone-holder ball joint (Ø15 ball for the bike holder) and its two-part ring on the tube |
+
+The STL in `impression/stl/` are exactly what these two commands produce.
 
 ## Electronics of the prototype
 

@@ -4,8 +4,7 @@
   b  : compacte stricte (tête A2 actuelle)
   c  : évolutive (LED annulaire Ø50, ventilateur 40 mm, IMU réservés)
   ar : a + logement radar XM125 fermé par une trappe
-Usage : python cad/build_heads_A2.py  ->  ghalogram_canne_tetes_A2.html"""
-import json
+Used by build_A2_retenue.py (no output of its own)."""
 import os
 import sys
 
@@ -77,14 +76,6 @@ def high_vents(body, n=5):
     return body
 
 
-def base_parts():
-    """Bout de tube + fourche + boulon : identiques pour toutes les têtes."""
-    stub = C.tube(160).translate((P.HEAD_X - 160, 0, 0))
-    return [B.Part("tube", "Bout de la perche Ø25 (repère)", stub, B.COL["tube"], mass=0, kind="buy"),
-            B.Part("yoke", "Bouchon de tube + fourche de charnière", PP.yoke(), B.COL["print4"], fill=0.6, explode=(40, 0, 0)),
-            B.Part("pin", "Boulon M5 × 45 + écrou papillon", PP.hinge_pin(), B.COL["bolt"], mass=12, kind="buy", explode=(40, 0, 60))]
-
-
 def std_head(extra_body=None, lid_fn=None, label_body="Boîtier de tête", label_lid="Couvercle"):
     """Groupe tête A (Pi + dissipateur + caméra + nappe) + pare-chocs, avec retouches éventuelles du boîtier/couvercle."""
     parts = []
@@ -105,10 +96,6 @@ def std_head(extra_body=None, lid_fn=None, label_body="Boîtier de tête", label
 
 
 # ------------------------------------------------------------------ variantes
-def variant_b():
-    setup(DEFAULT_INNER)
-    return std_head(label_body="Boîtier : Pi 4 à plat + caméra en façade (ouïes basses)",
-                    label_lid="Couvercle plein (accès microSD / ports)")
 
 
 def variant_a(radar=False, led=False):
@@ -178,92 +165,4 @@ RADAR_Y, RADAR_Z = -22.0, -2.0
 LED_PLATE_W, LED_PLATE_H = 70.0, 12.0
 
 
-def variant_c():
-    inner = (DEFAULT_INNER[0], DEFAULT_INNER[1], 56.0)
-    setup(inner, camz=lambda: PP.head_a_floor_z() + 2.0 + 28.0)
-    ix, iy, iz = inner
-    sx, sy = soc_xy()
-    z_top = PP.head_a_floor_z() + iz
-    zc = PP.head_a_cam_z()
-    xf = PP.head_a_front_inner_x()
-    fx, fy = PP.head_a_x0() + P.WALL + ix / 2, 0.0
-
-    def body(b):
-        b = high_vents(b)
-        for a in (45, 135, 225, 315):   # passages des fils de l'anneau LED
-            import math
-            yy, zz = 21.5 * math.cos(math.radians(a)), 21.5 * math.sin(math.radians(a))
-            b = b.cut(cq.Workplane("YZ").center(PP.CAM_LENS_OFF_Y + yy, zc + zz).circle(1.2).extrude(10).translate((xf - 2, 0, 0)))
-        return b
-
-    def lid(l):
-        l = l.cut(grille_cut(fx, fy, 37.0, z_top - 3))
-        return l.cut(fan_screw_holes(fx, fy, 32.0, z_top - 3))
-
-    parts = std_head(body, lid, label_body="Boîtier haut (56 mm) : Pi 4 + caméra au centre de la façade",
-                     label_lid="Couvercle avec grille Ø37 (ventilateur 40 mm)")
-    ring = (cq.Workplane("YZ").center(PP.CAM_LENS_OFF_Y, zc).circle(25.0).circle(17.0).extrude(3.0)
-            .translate((xf + P.WALL, 0, 0)))
-    parts.append(B.Part("led", "Emplacement anneau LED Ø50 en façade (vide au départ)", ring, B.COL["led"], mass=0,
-                        kind="future", group="head", explode=(170, 0, 0)))
-    parts.append(B.Part("fan40", "Emplacement ventilateur 40 × 40 × 10 (vide au départ)", fan(FAN40, fx, fy, z_top),
-                        B.COL["fan"], mass=0, kind="future", group="head", explode=(110, 0, 55)))
-    imu = cq.Workplane("XY").box(21.0, 3.0, 16.0).translate((PP.head_a_x0() + 30, iy / 2 - 1.5, z_top - 12))
-    parts.append(B.Part("imu", "Emplacement IMU 21 × 16 (MPU-6050) sur le flanc (vide au départ)", imu, B.COL["imu"],
-                        mass=0, kind="future", group="head", explode=(110, 40, 0)))
-    return parts
-
-
 # ------------------------------------------------------------------ assemblage / stats
-def full_stats(head_parts, inner):
-    setup(DEFAULT_INNER)
-    base = [p for p in A2.concept_A2() if p.key not in HEAD_KEYS]
-    st = B.stats(base + head_parts, "x")
-    hm = sum(p.mass for p in head_parts)
-    return st, hm
-
-
-def collisions(parts):
-    out = []
-    for i, p in enumerate(parts):
-        for q in parts[i + 1:]:
-            try:
-                v = p.solid.intersect(q.solid).val().Volume()
-            except Exception:
-                v = 0
-            if v > 1.0:
-                out.append("%s × %s : %.0f mm³" % (p.key, q.key, v))
-    return out
-
-
-def main():
-    variants = []
-    for vid, fn, inner in (("a", variant_a, DEFAULT_INNER), ("b", variant_b, DEFAULT_INNER),
-                           ("c", variant_c, (DEFAULT_INNER[0], DEFAULT_INNER[1], 56.0)),
-                           ("ar", lambda: variant_a(radar=True), (DEFAULT_INNER[0], DEFAULT_INNER[1] + 10, DEFAULT_INNER[2])),
-                           ("d", lambda: variant_a(radar=True, led=True), (DEFAULT_INNER[0], DEFAULT_INNER[1] + 10, DEFAULT_INNER[2]))):
-        head = fn()
-        setup(inner)
-        dims = PP.HEAD_A_INNER
-        outer = (round(dims[0] + 2 * P.WALL), round(dims[1] + 2 * P.WALL), round(dims[2] + 2 * P.WALL))
-        col = collisions(head)
-        bb = base_parts()
-        st, hm = full_stats(head, inner)
-        printed = sum(p.mass for p in head if p.kind == "print")
-        print("[%s] tête %d g (imprimé %d g), total %d g, moment %.2f N·m, ext %s, collisions %s"
-              % (vid, hm, printed, st["mass_total"], st["moment_hand"], outer, col or "aucune"))
-        allp = bb + head
-        variants.append(dict(id=vid, head_mass=round(hm), print_mass=round(printed), total=st["mass_total"],
-                             moment=st["moment_hand"], cg=st["cg_x"], outer=outer, collisions=col,
-                             parts=[dict(key=p.key, label=p.label, color=p.color, group=p.group, kind=p.kind,
-                                         mass=round(p.mass, 1), explode=p.explode, bbox=[round(b, 1) for b in p.bbox],
-                                         mesh=p.mesh_b64(0.15, 0.3)) for p in allp]))
-    setup(DEFAULT_INNER)
-    data = dict(variants=variants, hinge=[PP.PIVOT_X, 0, 0], head_target=[PP.head_a_x0() + 30, 0, 5])
-    out = os.path.join(ROOT, "cad", "out", "heads_A2.json")
-    json.dump(data, open(out, "w", encoding="utf-8"))
-    print("écrit", out, round(os.path.getsize(out) / 1e6, 2), "Mo")
-
-
-if __name__ == "__main__":
-    main()

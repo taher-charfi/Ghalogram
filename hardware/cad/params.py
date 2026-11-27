@@ -9,7 +9,7 @@ Repère global :  X = vers l'avant (axe de la perche, vers la tête)
 Origine : axe de la perche, au droit de la poignée (main de l'opérateur).
 
 Les valeurs marquées [MESURER] sont des hypothèses réalistes à remplacer
-par des mesures au pied à coulisse (voir liste « À mesurer » dans la page HTML).
+par des mesures au pied à coulisse (tube, téléphone, power bank).
 Les valeurs marquées [OFFICIEL] viennent des plans mécaniques officiels :
   - Raspberry Pi 4 Model B : datasheets.raspberrypi.com/rpi4/raspberry-pi-4-mechanical-drawing.pdf
   - Camera Module v2.1     : datasheets.raspberrypi.com/camera/camera-module-2-mechanical-drawing.pdf

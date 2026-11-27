@@ -248,34 +248,3 @@ def head_a():
 def head_a_lid():
     ix, iy, iz = HEAD_A_INNER
     return lid(ix, iy).translate((head_a_x0() + P.WALL + ix / 2, 0, head_a_floor_z() + iz))
-
-
-def head_mini_x0():
-    """x du début de l'intérieur (la paroi arrière occupe x0-2 .. x0)."""
-    return HEAD_BOX_X0 + 2.0
-
-
-def head_mini():
-    """Tête légère : boîtier caméra seule, objectif vers +X, nappe sortant par le côté +Y vers l'arrière."""
-    ix, iy, iz = HEAD_MINI_INNER
-    x0 = head_mini_x0()
-    b = box_shell(iz, iy, ix, wall=2.0)                      # profondeur selon Z local, ouverte en +Z
-    b = b.rotate((0, 0, 0), (0, 1, 0), 90)                   # +Z local -> +X : ouverture vers l'avant
-    b = b.translate((x0, 0, 0))                              # intérieur de x0 à x0+ix, centré en Y/Z
-    b = b.cut(cq.Workplane("XZ").center(x0 + 5, 0).rect(6, P.CAM_RIBBON_W + 1.5).extrude(-(iy / 2 + 3)))   # fente nappe côté +Y
-    return b.union(head_tongue(x0 - 0.5))
-
-
-def head_mini_cover():
-    """Façade avant de la tête légère : fenêtre objectif + 4 trous M2 ; vissée sur la boîte."""
-    ix, iy, iz = HEAD_MINI_INNER
-    x0 = head_mini_x0()
-    c = cq.Workplane("YZ").rect(iy + 4, iz + 4).extrude(2.0).translate((x0 + ix, 0, 0)).edges("|X").fillet(3.0)
-    c = c.cut(lens_window(x0 + ix - 1, CAM_LENS_OFF_Y, 0.0, depth=4.0))
-    return c
-
-
-def pi_pole_box(x):
-    """Boîtier Pi 'coulissant' sur la perche (concept C) : boîte sous le tube avec colliers."""
-    inner = (P.PI_L + 6.0, P.PI_W + 6.0, P.PI_H_TOTAL + 4.0)
-    return ebox(x, inner), ebox_lid(x, inner), inner
