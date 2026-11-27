@@ -10,7 +10,7 @@ Photos of the assembled prototype: [`photos/canne_assemblee/`](photos/canne_asse
 | `impression/stl/` | **The 3D-printed parts**, one STL per part, already oriented for printing (table below) |
 | `forearm_rest/` | Alternative forearm rest with a split clamp: `forearm_rest.stl` (+ its parametric script) |
 | `cad/` | Parametric source in Python (CadQuery) that generates the STL; `params.py` holds every dimension; `cad/step/` the phone-holder ball joint in STEP |
-| `photos/` | The assembled wand, prints, wiring, camera ribbon, push button, phone holder |
+| `photos/canne_assemblee/` | Photos of the assembled wand |
 
 ## 1. The parts to print (`impression/stl/`)
 

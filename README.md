@@ -37,7 +37,7 @@ Ghalograme_phase3/
 │   ├── cad/             CAD scripts (CadQuery) and their data (cad/out/)
 │   ├── impression/stl/  STL of every printed part (described in hardware/README.md)
 │   ├── forearm_rest/    forearm rest (script + STL)
-│   └── photos/          the assembled wand, prints, wiring, phone holder
+│   └── photos/canne_assemblee/   photos of the assembled wand
 └── docs/
     ├── livrables/       Phase 1.pdf · Phase 2.1.pdf · Phase 2.2.pdf
     ├── demande-et-verger/   grower request and orchard layout (FR)
