@@ -17,11 +17,11 @@ into a volume they can safely promise to buyers.
 > app and the wand without hardware: **[GETTING_STARTED.md](GETTING_STARTED.md)**.
 
 <p align="center">
-  <img src="hardware/photos/canne_assemblee/01_canne_vue_ensemble.jpeg" width="32%" alt="The wand">
-  <img src="docs/readme/essai-comptage.jpg" width="18%" alt="Live count in the orchard">
-  <img src="docs/readme/site-accueil.jpg" width="44%" alt="Web site home page">
+  <img src="hardware/photos/canne_assemblee/01_canne_vue_ensemble.jpeg" height="300" alt="The wand">
+  &nbsp;
+  <img src="docs/readme/essai-comptage.jpg" height="300" alt="Live count in the orchard">
 </p>
-<p align="center"><sub>The wand we built · the field app counting oranges live in a real orchard (26 Nov 2026) · the web site</sub></p>
+<p align="center"><sub>The wand we built, and the phone app counting oranges live in a real orchard (26 November 2026)</sub></p>
 
 ## Contents
 
@@ -57,16 +57,13 @@ into a volume they can safely promise to buyers.
 
 ## 2. The wand (hardware)
 
-<table>
-<tr>
-<td width="50%"><img src="hardware/photos/canne_assemblee/01_canne_vue_ensemble.jpeg" alt="Whole wand"><br><sub>The whole wand on its Ø25 mm tube: forearm rest, power-bank box, handle with the push button</sub></td>
-<td width="50%"><img src="hardware/photos/canne_assemblee/04_boitier_ouvert_raspberry_pi.jpeg" alt="Head open"><br><sub>Head box open: Raspberry Pi 4, camera ribbon, button wires, 5 V fan in the lid</sub></td>
-</tr>
-<tr>
-<td><img src="hardware/photos/canne_assemblee/02_poignee_bouton.jpeg" alt="Handle"><br><sub>Handle: short press = a trunk passes the camera; long press = start/end a section</sub></td>
-<td><img src="hardware/photos/canne_assemblee/06_support_telephone.jpeg" alt="Phone holder"><br><sub>Phone holder on the tube (our printed ball joint + a bike holder): the operator reads the app while walking</sub></td>
-</tr>
-</table>
+<p align="center">
+  <img src="hardware/photos/canne_assemblee/04_boitier_ouvert_raspberry_pi.jpeg" height="320" alt="Head box open">
+  &nbsp;
+  <img src="hardware/photos/canne_assemblee/02_poignee_bouton.jpeg" height="320" alt="Handle with the button">
+</p>
+<p align="center"><sub>Head box open (Raspberry Pi 4, camera ribbon, fan in the lid) · the handle and its push button.
+More photos: <a href="hardware/photos/canne_assemblee/">hardware/photos/canne_assemblee/</a></sub></p>
 
 **What it is.** A pole carried on the forearm. The **head** at the front holds a **Raspberry Pi 4** and a **Camera
 Module v2.1**; it turns on an indexed hinge (0°, 90° left, 90° right) to film the trees beside the operator. The
@@ -102,32 +99,19 @@ built from this code on the operator's phone, in the lab and in a real orchard.
 
 **In the real orchard (screen recording, 26 November 2026):**
 
-<table>
-<tr>
-<td width="25%"><img src="docs/readme/essai-comptage.jpg" alt="Live count"></td>
-<td width="25%"><img src="docs/readme/essai-balayage.jpg" alt="Close sweep"></td>
-<td width="25%"><img src="docs/readme/essai-balayage-fini.jpg" alt="Sweep done"></td>
-<td width="25%"><img src="docs/readme/essai-parcours.jpg" alt="Route progress"></td>
-</tr>
-<tr>
-<td><sub><b>Walking</b>: the wand's camera seen live, a box around each orange tracked (19 on this image), 2.1 images/s, the button guide</sub></td>
-<td><sub><b>Random stop</b>: "sweep the alley side, middle of the tree"; 89 % of the part covered, 11 fruits found so far</sub></td>
-<td><sub><b>Sweep done</b>: part covered, 4 fruits found; the walk resumes</sub></td>
-<td><sub><b>Route</b>: sections walked (green ✓), current section (orange), 37 trees, 289 fruits seen, 4 stops, a first harvest preview</sub></td>
-</tr>
-</table>
+<p align="center">
+  <img src="docs/readme/essai-balayage.jpg" width="230" alt="Close sweep">
+  &nbsp;
+  <img src="docs/readme/essai-balayage-fini.jpg" width="230" alt="Sweep done">
+  &nbsp;
+  <img src="docs/readme/essai-parcours.jpg" width="230" alt="Route progress">
+</p>
+<p align="center"><sub><b>Random stop</b>: sweep the alley side, middle of the tree (89 % covered, 11 fruits) ·
+<b>Sweep done</b>: 4 fruits found, the walk resumes ·
+<b>Route</b>: sections done, 37 trees, 289 fruits seen, 4 stops</sub></p>
 
-**All the screens** (captured by the app's screen tests on demo data):
-
-<table>
-<tr>
-<td width="20%"><img src="docs/report/img/field-visits.jpg" alt="Visits"><br><sub>Visits of the day and the paired wand</sub></td>
-<td width="20%"><img src="docs/report/img/field-prepare.jpg" alt="Prepare"><br><sub>Prepare: orchard plan, drawn route, pre-start checks</sub></td>
-<td width="20%"><img src="docs/report/img/field-walk.jpg" alt="Walk"><br><sub>Guided walk: section, trees, counts</sub></td>
-<td width="20%"><img src="docs/report/img/field-sweep.jpg" alt="Sweep"><br><sub>Close sweep with its coverage ring</sub></td>
-<td width="20%"><img src="docs/report/img/field-result.jpg" alt="Result"><br><sub>Sealed result back in the app</sub></td>
-</tr>
-</table>
+The live camera view while walking is the second picture at the top of this page. Other screens (visits,
+preparation, sealed result) are in [docs/report/img/](docs/report/img/).
 
 Without the wand, the same app measures in **photo mode**: one photo per tree, counted on the server by the same
 model ([screen](docs/report/img/field-photo-analysed.jpg)).
@@ -138,24 +122,19 @@ model ([screen](docs/report/img/field-photo-analysed.jpg)).
 
 Served by the same server ([`software/web/`](software/web/)), in French and Arabic, light and dark.
 
-<table>
-<tr>
-<td width="50%"><img src="docs/readme/site-accueil.jpg" alt="Home"><br><sub><b>Home</b> <code>/</code>: what Ghalogram does, in four steps</sub></td>
-<td width="50%"><img src="docs/demande-et-verger/img/1-verger.jpg" alt="Request"><br><sub><b>Grower request</b> <code>/demande</code>: the orchard on the satellite map, then need, day, contact, summary</sub></td>
-</tr>
-<tr>
-<td><img src="docs/report/img/report-hero.jpg" alt="Report"><br><sub><b>Sealed report</b> <code>/r/…</code>: kilograms with the 90 % range, fair price, sell-or-pick advice</sub></td>
-<td><img src="docs/report/img/report-map.jpg" alt="Report map"><br><sub>Report: map of the trees measured, fruit state, size grades</sub></td>
-</tr>
-<tr>
-<td><img src="docs/report/img/verify.jpg" alt="Verify"><br><sub><b>Verification</b> <code>/v</code>: code or PDF → signature checked</sub></td>
-<td><img src="docs/report/img/coop-hero.jpg" alt="Cooperative"><br><sub><b>Cooperative</b> <code>/c</code>: total volume and the volume safe to promise</sub></td>
-</tr>
-<tr>
-<td><img src="docs/report/img/bo-overview.jpg" alt="Back-office"><br><sub><b>Back-office</b> <code>/bo</code>: requests, rounds, messages, visits, reports, accuracy</sub></td>
-<td><img src="docs/report/img/pdf-report-1.jpg" alt="PDF" width="70%"><br><sub>Report PDF (2 pages, signed report attached inside)</sub></td>
-</tr>
-</table>
+<p align="center">
+  <img src="docs/readme/site-accueil.jpg" width="760" alt="Home page">
+</p>
+<p align="center">
+  <img src="docs/report/img/report-hero.jpg" width="375" alt="Sealed report">
+  &nbsp;
+  <img src="docs/report/img/verify.jpg" width="375" alt="Verification">
+</p>
+<p align="center"><sub>Home page · a sealed report (kilograms, 90 % range, fair price) · checking a report on <code>/v</code></sub></p>
+
+Pages: `/` home, `/demande` grower request on a satellite map, `/suivi` tracking, `/r/…` sealed report and its PDF,
+`/v` verification, `/c` cooperative, `/bo` back-office. More screens: [docs/report/img/](docs/report/img/) and
+[docs/demande-et-verger/](docs/demande-et-verger/).
 
 More: the request flow step by step in [docs/demande-et-verger/](docs/demande-et-verger/), the API at `/docs`.
 
@@ -180,16 +159,13 @@ dataset (orange trees photographed in 9 light conditions, every fruit labelled).
 |---|---|---|---|---|---|---|---|---|
 | 0.903 | 0.886 | 0.884 | 0.874 | 0.791 | 0.788 | 0.744 | 0.718 | **0.671** |
 
-<table>
-<tr>
-<td width="50%"><img src="ai/training/results.png" alt="Training curves"><br><sub>Training curves: losses, precision, recall, mAP over the epochs</sub></td>
-<td width="50%"><img src="ai/training/BoxPR_curve.png" alt="PR curve"><br><sub>Precision-recall curve</sub></td>
-</tr>
-<tr>
-<td><img src="ai/training/val_batch0_pred.jpg" alt="Predictions"><br><sub>Predictions on validation images</sub></td>
-<td><img src="ai/training/confusion_matrix_normalized.png" alt="Confusion matrix"><br><sub>Normalized confusion matrix</sub></td>
-</tr>
-</table>
+<p align="center">
+  <img src="ai/training/results.png" width="470" alt="Training curves">
+  &nbsp;
+  <img src="ai/training/val_batch0_pred.jpg" width="300" alt="Predictions on validation images">
+</p>
+<p align="center"><sub>Training curves (losses, precision, recall, mAP) · predictions on validation images.
+Other figures (PR curve, confusion matrix): <a href="ai/training/">ai/training/</a></sub></p>
 
 The same weights run in three places: `best_ncnn_model/` on the wand, `best.onnx` on the server (photo mode, ONNX
 Runtime, photos cut into tiles so small fruit keeps the scale the model learned), `best.pt` for training.
