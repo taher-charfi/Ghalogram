@@ -242,6 +242,9 @@ class SessionRecorder extends ChangeNotifier {
   }
 
   void _onWand(Map<String, dynamic> m) {
+    // Lab-mode messages (model tests outside a visit) are not part of the visit: a late one, still on its way
+    // when the visit starts, must not enter the sealed log (the server refuses any type outside the contract).
+    if ((m['type'] as String? ?? '').startsWith('lab_')) return;
     log.add({...m, 'from': 'wand'});
     switch (m['type']) {
       case 'tree_observed':

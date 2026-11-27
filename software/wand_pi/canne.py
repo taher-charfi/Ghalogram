@@ -171,8 +171,12 @@ async def main():
                           imu=imu, radar=radar)
 
     # ---- lab mode (model test, app « Ghalogram Labo »); its frames come from the vision thread
+    def send_lab(m: dict):
+        if not session.active:      # during a visit only contract messages reach the phone
+            send(m)
+
     def send_from_any_thread(m: dict):
-        loop.call_soon_threadsafe(send, m)
+        loop.call_soon_threadsafe(send_lab, m)
 
     lab = LabMode(HOME / "labo", send_from_any_thread, on_event=lambda t: loop.call_soon_threadsafe(event, t),
                   model_info={"detector": "oranges-yolo11n-ncnn", "tracker": "bytetrack", "imgsz": args.imgsz,
