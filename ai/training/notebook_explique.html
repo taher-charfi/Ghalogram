@@ -1,0 +1,322 @@
+<title>Notebook oranges expliqué</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout : une colonne de lecture (~70ch), un schéma du pipeline en tête, puis une section par étape, tableaux de paramètres en fiches. */
+:root{
+  --bg:#fbfaf7; --surface:#ffffff; --fg:#1f2a22; --muted:#5d685f; --line:#e3e1d9;
+  --orange:#d9620f; --orange-soft:#fde9d7; --leaf:#2f7a45; --leaf-soft:#e2f1e6; --code-bg:#f2f0ea;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141a16; --surface:#1b231e; --fg:#e7ece6; --muted:#9faba2; --line:#2e3a32;
+  --orange:#f08a3c; --orange-soft:#3a2614; --leaf:#6cc488; --leaf-soft:#1c3324; --code-bg:#222b25; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141a16; --surface:#1b231e; --fg:#e7ece6; --muted:#9faba2; --line:#2e3a32;
+  --orange:#f08a3c; --orange-soft:#3a2614; --leaf:#6cc488; --leaf-soft:#1c3324; --code-bg:#222b25; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.65 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 80px}
+main{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:2.2rem}
+h2{font-size:1.55rem;display:flex;gap:12px;align-items:baseline}
+h2 .n{font-family:var(--f-mono);font-size:.95rem;color:var(--orange);font-weight:500}
+h3{font-size:1.1rem;margin-top:8px}
+p{margin:0}
+section{display:flex;flex-direction:column;gap:14px}
+.lead{font-size:1.1rem;color:var(--muted)}
+.eyebrow{font:500 .78rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--leaf)}
+code,.mono{font-family:var(--f-mono);font-size:.88em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+pre{font-family:var(--f-mono);font-size:.85rem;background:var(--code-bg);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:0;line-height:1.5}
+pre code{background:none;padding:0}
+ul,ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem;min-width:540px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-display);font-weight:500;color:var(--muted);font-size:.85rem;background:var(--code-bg)}
+tr:last-child td{border-bottom:none}
+td:first-child{white-space:nowrap}
+.why{border-left:3px solid var(--leaf);background:var(--leaf-soft);padding:12px 16px;border-radius:0 8px 8px 0}
+.warn{border-left:3px solid var(--orange);background:var(--orange-soft);padding:12px 16px;border-radius:0 8px 8px 0}
+.why b,.warn b{font-family:var(--f-display)}
+.diagram{overflow-x:auto}
+.diagram svg{display:block;min-width:640px;width:100%;height:auto}
+.diagram text{font-family:var(--f-body)}
+.toc{display:flex;flex-wrap:wrap;gap:8px}
+.toc a{font:500 .85rem var(--f-mono);color:var(--fg);text-decoration:none;border:1px solid var(--line);padding:4px 10px;border-radius:999px;background:var(--surface)}
+.toc a:hover,.toc a:focus-visible{border-color:var(--orange);outline:none}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.grid2>div{min-width:0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.95rem}
+.kv dt{font-family:var(--f-mono);color:var(--orange);font-size:.88rem}
+.kv dd{margin:0}
+footer{color:var(--muted);font-size:.85rem}
+</style>
+
+<main>
+<header style="display:flex;flex-direction:column;gap:12px">
+  <span class="eyebrow">Ghalogram · phase 3 · détection des oranges</span>
+  <h1>Le notebook d'entraînement, expliqué pas à pas</h1>
+  <p class="lead">Ce que fait <code>entrainement_oranges_yolo11n.ipynb</code>, pourquoi chaque étape existe, et à quoi sert chaque paramètre.</p>
+  <nav class="toc" aria-label="Sommaire">
+    <a href="#idee">L'idée</a><a href="#pipeline">Le parcours</a><a href="#e0">Étapes 0–1</a><a href="#e2">Paramètres</a><a href="#e3">3–4 Données</a><a href="#e5">5 Découpage</a><a href="#e6">6 Entraînement</a><a href="#scores">Les scores</a><a href="#e8">7–9 Évaluation</a><a href="#e10">10 Export</a><a href="#e11">11 Vidéo</a><a href="#reglages">Quoi changer</a>
+  </nav>
+</header>
+
+<section id="idee">
+  <h2>L'idée générale</h2>
+  <p>Un modèle de détection, c'est un programme qui reçoit une image et rend une liste de rectangles : « il y a une orange ici, une autre là ». Personne n'écrit les règles à la main. On montre au modèle des milliers de photos où les oranges sont déjà entourées (le <b>dataset</b>), et il ajuste lui-même ses réglages internes jusqu'à retrouver ces rectangles. C'est l'<b>entraînement</b>.</p>
+  <p>Le notebook fait cet entraînement, vérifie que le résultat est bon, puis le met dans un format qui tourne vite sur le Raspberry Pi 4 de la canne.</p>
+  <div class="grid2">
+    <div class="why"><b>Entrée</b><br>5 025 photos 640×640 et, pour chacune, un fichier <code>.txt</code> qui donne la position de chaque orange (43 038 au total).</div>
+    <div class="why"><b>Sortie</b><br>Un modèle : <code>best.pt</code> et sa version Raspberry Pi <code>best_ncnn_model/</code>, plus un tableau de scores pour le rapport.</div>
+  </div>
+</section>
+
+<section id="pipeline">
+  <h2>Le parcours en un schéma</h2>
+  <div class="diagram" role="img" aria-label="Schéma : dataset, découpage train val test, entraînement YOLO11n, best.pt, évaluation, export NCNN vers le Raspberry Pi 4">
+  <svg viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+    <g font-size="13" fill="var(--fg)">
+      <rect x="10" y="80" width="120" height="64" rx="8" fill="var(--surface)" stroke="var(--line)"/>
+      <text x="70" y="106" text-anchor="middle" font-weight="600">Dataset</text>
+      <text x="70" y="126" text-anchor="middle" fill="var(--muted)" font-size="11">images + labels</text>
+
+      <rect x="170" y="20" width="120" height="44" rx="8" fill="var(--leaf-soft)" stroke="var(--leaf)"/>
+      <text x="230" y="47" text-anchor="middle">train 70 %</text>
+      <rect x="170" y="90" width="120" height="44" rx="8" fill="var(--surface)" stroke="var(--line)"/>
+      <text x="230" y="117" text-anchor="middle">val 15 %</text>
+      <rect x="170" y="160" width="120" height="44" rx="8" fill="var(--surface)" stroke="var(--line)"/>
+      <text x="230" y="187" text-anchor="middle">test 15 %</text>
+
+      <rect x="330" y="50" width="140" height="64" rx="8" fill="var(--orange-soft)" stroke="var(--orange)"/>
+      <text x="400" y="77" text-anchor="middle" font-weight="600">Entraînement</text>
+      <text x="400" y="97" text-anchor="middle" fill="var(--muted)" font-size="11">YOLO11n, étape 6</text>
+
+      <rect x="510" y="50" width="100" height="64" rx="8" fill="var(--surface)" stroke="var(--orange)"/>
+      <text x="560" y="86" text-anchor="middle" font-weight="600">best.pt</text>
+
+      <rect x="490" y="160" width="140" height="44" rx="8" fill="var(--surface)" stroke="var(--line)"/>
+      <text x="560" y="187" text-anchor="middle">Note finale, étape 8</text>
+
+      <rect x="650" y="50" width="100" height="64" rx="8" fill="var(--leaf-soft)" stroke="var(--leaf)"/>
+      <text x="700" y="78" text-anchor="middle" font-weight="600">NCNN</text>
+      <text x="700" y="98" text-anchor="middle" fill="var(--muted)" font-size="11">→ Pi 4</text>
+    </g>
+    <g stroke="var(--muted)" stroke-width="1.5" fill="none" marker-end="url(#ar)">
+      <path d="M130,105 L168,45"/><path d="M130,112 L168,112"/><path d="M130,119 L168,180"/>
+      <path d="M290,42 L328,72"/>
+      <path d="M290,112 C310,112 312,100 328,96" stroke-dasharray="4 3"/>
+      <path d="M470,82 L508,82"/>
+      <path d="M610,82 L648,82"/>
+      <path d="M560,114 L560,158"/>
+      <path d="M290,182 L488,182"/>
+    </g>
+    <text x="300" y="140" font-size="11" fill="var(--muted)">val : contrôle à chaque epoch</text>
+  </svg>
+  </div>
+  <p>Le <b>train</b> sert à apprendre, le <b>val</b> à surveiller pendant l'apprentissage, le <b>test</b> à noter le modèle une seule fois à la fin. Le modèle gardé (<code>best.pt</code>) est la version qui a le mieux réussi sur le val.</p>
+</section>
+
+<section id="e0">
+  <h2><span class="n">0–1</span>Vérifier le GPU et installer YOLO</h2>
+  <p><b>Étape 0.</b> Le notebook vérifie qu'une carte graphique (GPU) est disponible. Entraîner un réseau de neurones, c'est faire des millions de multiplications sur des images. Un GPU en fait des milliers en parallèle : environ 1 à 2 h sur un GPU T4 de Kaggle, contre plusieurs jours sur un processeur normal.</p>
+  <p><b>Étape 1.</b> Il installe deux bibliothèques Python :</p>
+  <ul>
+    <li><code>ultralytics</code> : contient YOLO et tout le code d'entraînement, d'évaluation et d'export. On n'écrit pas le réseau de neurones nous-mêmes, on l'utilise.</li>
+    <li><code>lap</code> : un petit outil de calcul dont ByteTrack a besoin pour relier les oranges d'une image à la suivante (étape 11).</li>
+  </ul>
+  <div class="warn"><b>Licence.</b> Ultralytics est sous licence AGPL-3.0. Pour la compétition, ça va, à condition de publier le code de Ghalogram sur un dépôt public.</div>
+</section>
+
+<section id="e2">
+  <h2><span class="n">2</span>Les paramètres</h2>
+  <p>Tous les réglages sont regroupés dans une seule cellule, pour ne rien avoir à chercher dans le reste du code.</p>
+  <div class="wrap"><table>
+    <thead><tr><th>Paramètre</th><th>Valeur</th><th>Ce que ça veut dire</th></tr></thead>
+    <tbody>
+      <tr><td><code>DOSSIER_SORTIE</code></td><td><code>/kaggle/working/runs</code></td><td>Où sont écrits les résultats. Sur Kaggle, tout ce qui est dans <code>/kaggle/working</code> apparaît dans l'onglet Output et se télécharge.</td></tr>
+      <tr><td><code>MODELE_DEPART</code></td><td><code>yolo11n.pt</code></td><td>Le modèle de départ : YOLO11 <b>nano</b>, déjà entraîné à reconnaître 80 objets courants. On ne part pas de zéro, on lui apprend une nouvelle chose (voir l'encadré plus bas).</td></tr>
+      <tr><td><code>IMGSZ</code></td><td><code>416</code></td><td>La taille (en pixels) à laquelle chaque image est réduite avant d'entrer dans le modèle. Plus petit = plus rapide, mais les petites oranges deviennent difficiles à voir.</td></tr>
+      <tr><td><code>EPOCHS</code></td><td><code>100</code></td><td>Le nombre maximal de passages complets sur les images d'entraînement. Une epoch = le modèle a vu toutes les images du train une fois.</td></tr>
+      <tr><td><code>PATIENCE</code></td><td><code>25</code></td><td>Arrêt anticipé : si le score sur le val ne s'améliore pas pendant 25 epochs de suite, l'entraînement s'arrête tout seul.</td></tr>
+      <tr><td><code>BATCH</code></td><td><code>32</code></td><td>Le nombre d'images traitées en même temps avant chaque correction. Plus grand = plus rapide, mais demande plus de mémoire GPU. Erreur « CUDA out of memory » : passer à 16.</td></tr>
+      <tr><td><code>SEED</code></td><td><code>42</code></td><td>La « graine » du hasard. Avec la même graine, le découpage train/val/test et le mélange des images sont identiques à chaque exécution. Le nombre lui-même n'a pas d'importance.</td></tr>
+      <tr><td><code>NOM_ENTRAINEMENT</code></td><td><code>yolo11n_416</code></td><td>Le nom du sous-dossier des résultats. Change-le si tu fais un deuxième essai (par exemple <code>yolo11n_320</code>) pour ne pas écraser le premier.</td></tr>
+      <tr><td><code>DOSSIER_LOCAL</code></td><td>chemin sur ton PC</td><td>Utilisé seulement si tu lances le notebook sur ton ordinateur et pas sur Kaggle.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="why"><b>Pourquoi partir d'un modèle déjà entraîné ?</b> Les premières couches d'un réseau apprennent des choses générales : bords, textures, formes rondes, couleurs. <code>yolo11n.pt</code> les sait déjà. Il ne reste qu'à lui apprendre ce qu'est une orange. On appelle ça le <i>transfer learning</i> : c'est plus rapide, et avec 5 000 images on obtient un bien meilleur résultat qu'en partant de zéro.</div>
+  <div class="why"><b>Pourquoi nano et 416 ?</b> Sur la canne, le modèle tourne sur le processeur du Raspberry Pi 4, sans accélérateur. Un modèle nano en 416 px y tourne à environ 7 images par seconde (mesure publiée pour un détecteur nano équivalent). Un modèle plus gros ou des images de 640 px seraient trop lents pour suivre les oranges pendant que l'opérateur marche.</div>
+</section>
+
+<section id="e3">
+  <h2><span class="n">3–4</span>Trouver et vérifier les données</h2>
+  <p><b>Étape 3.</b> Le notebook cherche, dans <code>/kaggle/input</code>, le dossier qui contient des sous-dossiers ayant à la fois <code>images/</code> et <code>labels/</code>. Il trouve donc tes 9 dossiers de conditions quel que soit le nom donné au dataset sur Kaggle. Si Kaggle n'a pas décompressé ton zip, il le décompresse lui-même.</p>
+  <p><b>Étape 4.</b> Avant d'entraîner, on regarde les données. Deux vérifications :</p>
+  <ul>
+    <li>un tableau qui compte, par condition, les images, les labels et les oranges. Il doit y avoir autant de labels que d'images, et 5 025 images au total ;</li>
+    <li>6 images au hasard avec leurs rectangles dessinés en vert. Chaque orange doit être entourée. Si les rectangles sont décalés, les labels sont mal lus et ça ne sert à rien d'entraîner.</li>
+  </ul>
+  <p>Rappel du format d'une ligne de label : <code>0 0.567 0.691 0.325 0.319</code> = classe 0 (orange), centre x, centre y, largeur, hauteur, en fractions de l'image.</p>
+</section>
+
+<section id="e5">
+  <h2><span class="n">5</span>Découper en train, val et test</h2>
+  <p>On partage les images en trois groupes qui ne se mélangent jamais. Le modèle ne doit jamais être noté sur une image qu'il a vue pendant l'apprentissage, sinon il pourrait l'avoir apprise par cœur et la note ne voudrait rien dire.</p>
+  <div class="wrap"><table>
+    <thead><tr><th>Groupe</th><th>Part</th><th>Images</th><th>Rôle</th></tr></thead>
+    <tbody>
+      <tr><td><b>train</b></td><td>70 %</td><td>3 497</td><td>Le modèle apprend dessus.</td></tr>
+      <tr><td><b>val</b></td><td>15 %</td><td>770</td><td>Contrôle à la fin de chaque epoch. Sert à choisir <code>best.pt</code> et à déclencher l'arrêt anticipé.</td></tr>
+      <tr><td><b>test</b></td><td>15 %</td><td>758</td><td>Note finale, utilisée une seule fois à l'étape 8.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Deux règles rendent ce découpage honnête :</p>
+  <ol>
+    <li><b>Par condition.</b> Chaque dossier (matin soleil, soir nuageux, nuit…) est découpé séparément en 70/15/15. Chaque condition est donc présente dans les trois groupes, et on peut noter le modèle condition par condition.</li>
+    <li><b>Par photo d'origine.</b> Les images du dataset sont des morceaux de grandes photos : <code>AS021_2025-01-20_00</code>, <code>_01</code>, <code>_02</code>… viennent de la même photo <code>AS021_2025-01-20</code>. Deux morceaux voisins se ressemblent beaucoup. On garde donc tous les morceaux d'une photo dans le même groupe.</li>
+  </ol>
+  <p>Aucune image n'est copiée. Le notebook écrit juste des listes de chemins (<code>train.txt</code>, <code>val.txt</code>, <code>test.txt</code>) et un fichier <code>oranges.yaml</code> qui dit à YOLO où sont ces listes et que la classe 0 s'appelle « orange ». YOLO retrouve tout seul le label de chaque image en remplaçant <code>/images/</code> par <code>/labels/</code> dans le chemin.</p>
+  <div class="warn"><b>Petits dossiers.</b> Pluie (13 images), intérieur (57) et soir nuageux (34) ne viennent que de 3 à 5 photos d'origine. Leur test repose sur une seule photo : leur score ne sera pas fiable.</div>
+</section>
+
+<section id="e6">
+  <h2><span class="n">6</span>L'entraînement</h2>
+  <p>C'est l'étape longue (environ 1 à 2 h). À chaque epoch, le modèle :</p>
+  <ol>
+    <li>prend un paquet de <code>BATCH</code> images du train ;</li>
+    <li>prédit des rectangles ;</li>
+    <li>les compare aux vrais rectangles et calcule son erreur, la <b>loss</b> ;</li>
+    <li>corrige légèrement ses 2,6 millions de réglages internes pour réduire cette erreur ;</li>
+    <li>recommence avec le paquet suivant, jusqu'à avoir vu tout le train ;</li>
+    <li>passe un contrôle sur le val. Si c'est son meilleur score, il est sauvegardé dans <code>best.pt</code>.</li>
+  </ol>
+  <h3>Les options de <code>model.train(...)</code></h3>
+  <div class="wrap"><table>
+    <thead><tr><th>Option</th><th>Rôle</th></tr></thead>
+    <tbody>
+      <tr><td><code>data</code></td><td>Le fichier <code>oranges.yaml</code> écrit à l'étape 5.</td></tr>
+      <tr><td><code>imgsz</code>, <code>epochs</code>, <code>patience</code>, <code>batch</code>, <code>seed</code></td><td>Les paramètres de l'étape 2.</td></tr>
+      <tr><td><code>project</code>, <code>name</code></td><td>Le dossier des résultats : <code>runs/yolo11n_416/</code>.</td></tr>
+      <tr><td><code>exist_ok=True</code></td><td>Si le dossier existe déjà, on écrit dedans au lieu de créer <code>yolo11n_4162</code>, <code>yolo11n_4163</code>…</td></tr>
+      <tr><td><code>cache=True</code></td><td>Garde les images en mémoire après la première lecture. Les epochs suivantes vont plus vite.</td></tr>
+      <tr><td><code>workers=2</code></td><td>Nombre de processus qui préparent les images pendant que le GPU calcule.</td></tr>
+      <tr><td><code>plots=True</code></td><td>Enregistre les courbes et des exemples d'images annotées dans le dossier des résultats.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="why"><b>L'augmentation de données.</b> YOLO modifie les images au hasard pendant l'entraînement : il les retourne, change la luminosité et les couleurs, en colle 4 ensemble en mosaïque. Le modèle voit ainsi plus de situations (ombre, plein soleil) qu'il n'y en a dans le dataset, et il a moins de chances d'apprendre les images par cœur. C'est automatique, il n'y a rien à régler.</div>
+  <h3>Les fichiers produits</h3>
+  <dl class="kv">
+    <dt>weights/best.pt</dt><dd>Le meilleur modèle sur le val. C'est celui qu'on utilise.</dd>
+    <dt>weights/last.pt</dt><dd>Le modèle de la dernière epoch. Sert à reprendre si la session coupe (cellule « Reprendre »).</dd>
+    <dt>results.csv</dt><dd>Tous les scores, epoch par epoch.</dd>
+    <dt>results.png</dt><dd>Les mêmes scores en courbes (étape 7).</dd>
+  </dl>
+</section>
+
+<section id="scores">
+  <h2>Comprendre les scores</h2>
+  <p>Pendant l'entraînement, des colonnes défilent. Voici ce qu'elles mesurent.</p>
+  <div class="grid2">
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <h3>Les erreurs : doivent descendre</h3>
+      <dl class="kv">
+        <dt>box_loss</dt><dd>Erreur sur la position et la taille des rectangles.</dd>
+        <dt>cls_loss</dt><dd>Erreur sur « est-ce une orange ou pas ».</dd>
+        <dt>dfl_loss</dt><dd>Erreur fine sur l'emplacement exact des bords.</dd>
+      </dl>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <h3>Les notes : doivent monter</h3>
+      <dl class="kv">
+        <dt>P</dt><dd>Précision : parmi les rectangles proposés, la part qui sont vraiment des oranges.</dd>
+        <dt>R</dt><dd>Rappel : parmi les vraies oranges, la part trouvée.</dd>
+        <dt>mAP50</dt><dd>La note globale habituelle, de 0 à 1.</dd>
+        <dt>mAP50-95</dt><dd>La même note, mais beaucoup plus exigeante sur la précision des rectangles.</dd>
+      </dl>
+    </div>
+  </div>
+  <h3>Quand un rectangle compte-t-il comme juste ?</h3>
+  <p>On mesure combien le rectangle prédit recouvre le vrai : c'est l'<b>IoU</b> (surface commune divisée par surface totale des deux). <b>mAP50</b> accepte un rectangle dès 50 % de recouvrement. <b>mAP50-95</b> fait la moyenne pour des seuils de 50 % à 95 %, donc il pénalise les rectangles un peu décalés.</p>
+  <div class="diagram" role="img" aria-label="Trois exemples d'IoU : 20 % refusé, 55 % accepté en mAP50, 85 % accepté">
+  <svg viewBox="0 0 660 150" xmlns="http://www.w3.org/2000/svg" font-size="12">
+    <g><rect x="20" y="20" width="80" height="80" fill="none" stroke="var(--leaf)" stroke-width="2"/><rect x="75" y="45" width="80" height="80" fill="none" stroke="var(--orange)" stroke-width="2" stroke-dasharray="5 3"/>
+    <text x="90" y="145" text-anchor="middle" fill="var(--fg)">IoU ≈ 20 % : refusé</text></g>
+    <g><rect x="250" y="20" width="80" height="80" fill="none" stroke="var(--leaf)" stroke-width="2"/><rect x="272" y="38" width="80" height="80" fill="none" stroke="var(--orange)" stroke-width="2" stroke-dasharray="5 3"/>
+    <text x="300" y="145" text-anchor="middle" fill="var(--fg)">IoU ≈ 55 % : accepté (mAP50)</text></g>
+    <g><rect x="480" y="20" width="80" height="80" fill="none" stroke="var(--leaf)" stroke-width="2"/><rect x="486" y="25" width="80" height="80" fill="none" stroke="var(--orange)" stroke-width="2" stroke-dasharray="5 3"/>
+    <text x="525" y="145" text-anchor="middle" fill="var(--fg)">IoU ≈ 85 % : accepté</text></g>
+    <g font-size="11" fill="var(--muted)"><rect x="590" y="22" width="14" height="3" fill="var(--leaf)"/><text x="610" y="27">vrai</text><rect x="590" y="40" width="14" height="3" fill="var(--orange)"/><text x="610" y="45">prédit</text></g>
+  </svg>
+  </div>
+  <div class="why"><b>Précision et rappel tirent en sens inverse.</b> Pour compter les oranges, rater une orange (rappel bas) et compter une feuille (précision basse) faussent tous les deux le total. Le seuil de confiance <code>conf</code> (étape 9) permet de choisir l'équilibre.</div>
+  <p><b>Repère :</b> les auteurs du dataset obtiennent environ P = 0,81 et R = 0,83 avec YOLO11n en 640 px. En 416 px, attends-toi à un peu moins sur les petites oranges.</p>
+</section>
+
+<section id="e8">
+  <h2><span class="n">7–9</span>Courbes, note finale et aperçu</h2>
+  <p><b>Étape 7, les courbes.</b> Le notebook affiche <code>results.png</code> et la courbe précision-rappel. Les erreurs doivent descendre puis se stabiliser, les notes monter puis plafonner.</p>
+  <div class="warn"><b>Signal d'alarme.</b> Si l'erreur sur le val remonte alors que celle sur le train continue de baisser, le modèle apprend les images par cœur (<i>overfitting</i>). <code>best.pt</code> et l'arrêt anticipé limitent déjà ce problème.</div>
+  <p><b>Étape 8, la note finale.</b> On charge <code>best.pt</code> et on le note sur le test, une fois pour tout le test, puis une fois par condition. Le tableau est enregistré dans <code>notes_test_par_condition.csv</code>, prêt pour le rapport de phase 3. Il montre si le modèle marche aussi bien en plein soleil que le soir.</p>
+  <p><b>Étape 9, l'aperçu.</b> Le modèle analyse 6 images du test, et le notebook affiche ses rectangles avec, en titre, « trouvées / vraies ». Chaque rectangle porte un score de confiance entre 0 et 1.</p>
+  <div class="wrap"><table>
+    <thead><tr><th>Option</th><th>Rôle</th></tr></thead>
+    <tbody>
+      <tr><td><code>conf=0.25</code></td><td>Seuil de confiance : on ignore les rectangles où le modèle est sûr à moins de 25 %. Plus haut (0,4–0,5) = moins de fausses oranges, mais plus d'oubliées. Plus bas (0,15) = l'inverse.</td></tr>
+      <tr><td><code>split="test"</code></td><td>À l'étape 8 : évaluer sur le test plutôt que sur le val.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="e10">
+  <h2><span class="n">10</span>Exporter pour le Raspberry Pi</h2>
+  <p><code>best.pt</code> est fait pour PyTorch, qui tourne bien sur un PC avec GPU mais lentement sur le processeur ARM du Pi. On le convertit :</p>
+  <div class="wrap"><table>
+    <thead><tr><th>Fichier</th><th>Usage</th></tr></thead>
+    <tbody>
+      <tr><td><code>best_ncnn_model/</code></td><td><b>À copier sur le Pi 4.</b> NCNN est une bibliothèque optimisée pour les processeurs ARM, le format le plus rapide sur Raspberry Pi.</td></tr>
+      <tr><td><code>best.onnx</code></td><td>Format universel : tester sur le laptop, ou comparer avec ONNX Runtime sur le Pi.</td></tr>
+      <tr><td><code>best.pt</code></td><td>L'original, à garder pour ré-entraîner plus tard sur des photos du Cap Bon.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Le paramètre <code>imgsz</code> de l'export doit être le même que celui de l'entraînement (416), sinon le modèle reçoit des images d'une taille qu'il n'a jamais vue.</p>
+</section>
+
+<section id="e11">
+  <h2><span class="n">11</span>Bonus : compter dans une vidéo</h2>
+  <p>Le modèle travaille image par image. Dans une vidéo, la même orange apparaît dans des dizaines d'images : si on additionne les détections, on la compte des dizaines de fois.</p>
+  <p><b>ByteTrack</b> règle ça. D'une image à la suivante, il relie chaque rectangle au rectangle le plus proche de l'image précédente et donne à chaque orange un <b>numéro</b> qu'elle garde tant qu'elle reste visible. On compte ensuite les numéros différents.</p>
+  <div class="wrap"><table>
+    <thead><tr><th>Option</th><th>Rôle</th></tr></thead>
+    <tbody>
+      <tr><td><code>tracker="bytetrack.yaml"</code></td><td>Choisit ByteTrack comme méthode de suivi.</td></tr>
+      <tr><td><code>persist=True</code></td><td>Garde la mémoire des numéros d'une image à la suivante.</td></tr>
+      <tr><td><code>stream=True</code></td><td>Traite la vidéo image par image, sans tout charger en mémoire.</td></tr>
+      <tr><td><code>save=True</code></td><td>Enregistre une vidéo avec les rectangles et les numéros dessinés.</td></tr>
+      <tr><td><code>MIN_IMAGES = 5</code></td><td>On ne compte que les numéros vus dans au moins 5 images. Les détections d'une ou deux images sont souvent des erreurs (une feuille éclairée, un reflet).</td></tr>
+    </tbody>
+  </table></div>
+  <p>C'est un aperçu. Le programme de la canne ajoutera une ligne de comptage (une orange est comptée quand elle traverse le milieu de l'image), un filtre sur la taille des rectangles pour ignorer les oranges du rang d'arbres derrière (la Camera v2.1 ne mesure pas la distance), et une correction à partir d'arbres comptés à la main.</p>
+</section>
+
+<section id="reglages">
+  <h2>Quoi changer, et quand</h2>
+  <div class="wrap"><table>
+    <thead><tr><th>Situation</th><th>Réglage</th></tr></thead>
+    <tbody>
+      <tr><td>Erreur « CUDA out of memory »</td><td><code>BATCH = 16</code></td></tr>
+      <tr><td>Le comptage est trop lent sur le Pi 4</td><td><code>IMGSZ = 320</code> et <code>NOM_ENTRAINEMENT = "yolo11n_320"</code>, puis réentraîner</td></tr>
+      <tr><td>Trop de petites oranges oubliées</td><td>Essayer <code>IMGSZ = 512</code> et mesurer la vitesse sur le Pi</td></tr>
+      <tr><td>Les notes montent encore à la fin</td><td><code>EPOCHS = 150</code></td></tr>
+      <tr><td>Ré-entraîner avec tes photos du Cap Bon</td><td><code>MODELE_DEPART</code> = chemin de ton <code>best.pt</code> (fine-tuning)</td></tr>
+      <tr><td>Trop de fausses oranges sur la vidéo</td><td>Monter <code>conf</code> à 0,4 ou <code>MIN_IMAGES</code> à 8</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<footer>Dataset : Carella et al., Computers and Electronics in Agriculture 248 (2026) 111833 · Mendeley Data, DOI 10.17632/93f32zgkxz.1 · licence CC BY-NC 3.0.</footer>
+</main>
