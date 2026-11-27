@@ -10,14 +10,22 @@ See **[../ARCHITECTURE.md](../ARCHITECTURE.md)** for the full architecture, how 
 | [`field_app/`](field_app/README.md) | Flutter operator app: Bluetooth wand or one photo per tree |
 | [`mock/`](mock/generate_session.py) | Simulated orchard and wand session, synthetic tree photos, for tests and demos |
 
-Quick start:
+Quick start: run `start_demo.bat` (Windows) or `./start_demo.sh` (macOS / Linux) at the root of the repository (see
+[GETTING_STARTED.md](../GETTING_STARTED.md)). By hand:
 
 ```bash
 cd backend
-python -m venv .venv && .venv/Scripts/python -m pip install -e ".[dev,vision]"
-.venv/Scripts/alembic upgrade head && .venv/Scripts/python -m app.cli seed-demo
-.venv/Scripts/python -m uvicorn app.main:app --port 8000
+python -m venv .venv
+# Windows: .venv\Scripts\activate      macOS / Linux: source .venv/bin/activate
+python -m pip install -e ".[dev,vision]"
+alembic upgrade head
+python -m app.cli seed-demo          # demo accounts, orchards, visits and sealed reports
+python -m app.cli seed-coop-demo     # demo cooperative and its member orchards
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
+
+Tests: `python -m pytest` in `backend/` (60 tests), `python -m pytest wand_pi/tests` in `software/` (67 tests, with
+the backend environment), `flutter test` in `field_app/`.
 
 ## Estimator validation on the simulator
 

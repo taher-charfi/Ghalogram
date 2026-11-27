@@ -223,6 +223,40 @@ The report is then **signed with Ed25519**: changing a single figure breaks the 
 
 These figures come from our simulator; the real accuracy will be measured by picking and weighing trees (section 8).
 
+### The server: from an upload to a sealed report
+
+The server ([`software/backend/`](software/backend/), FastAPI) trusts nobody, not even our own app. When the app sends
+a visit at the end of the walk (`POST /sessions`,
+[`services.ingest_session`](software/backend/app/services.py)), it goes through these steps in order. If any of them
+fails, the visit is refused with the reason:
+
+1. **Contract**: every message of the visit's log is checked against the
+   [JSON Schema of the data contract](software/contract/wand-messages.schema.json); a message of unknown type is refused.
+2. **Who and where**: the visit must match a known orchard (same variety) and a planned visit **assigned to this
+   operator**, with the **owner's consent** recorded.
+3. **Photos**: every photo the log refers to must have been uploaded by this operator for this visit, with the same
+   SHA-256 fingerprint.
+4. **Estimate**: the server recomputes everything from the raw log (the figure on the phone is only a preview) and
+   **re-runs every random draw**; a draw that does not match lowers the report to grade C.
+5. **Seal**: the report, which also carries the fingerprint of the uploaded log, is written as canonical JSON, hashed
+   (SHA-256) and **signed with Ed25519** ([`sealing.py`](software/backend/app/sealing.py)). It gets a verification
+   code and a private link, and the visit is marked done.
+
+The same upload sent twice returns the same report. A refused visit (for example, too few random stops) can be
+completed in the field and sent again. Once a visit is sealed, different content under its id is refused.
+
+Around this core, the server also:
+
+- reads the orchard on the satellite image: row direction and spacing by Fourier transform, tree grid, crowns,
+  vigour zones ([`app/geo/`](software/backend/app/geo/));
+- runs the grower's request: price, days offered, phone code, messages ([`app/booking/`](software/backend/app/booking/));
+- counts oranges on photos with the same YOLO11n in ONNX Runtime, for the photo mode
+  ([`app/vision/`](software/backend/app/vision/));
+- makes the two-page PDF with the signed report attached inside ([`pdf_report.py`](software/backend/app/pdf_report.py));
+- serves the web pages and the API (`/docs`).
+
+Full technical reference: [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ---
 
 ## 7. Field trial, 26 November 2026
