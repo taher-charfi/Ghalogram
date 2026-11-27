@@ -133,10 +133,8 @@ Served by the same server ([`software/web/`](software/web/)), in French and Arab
 <p align="center"><sub>Home page · a sealed report (kilograms, 90 % range, fair price) · checking a report on <code>/v</code></sub></p>
 
 Pages: `/` home, `/demande` grower request on a satellite map, `/suivi` tracking, `/r/…` sealed report and its PDF,
-`/v` verification, `/c` cooperative, `/bo` back-office. More screens: [docs/report/img/](docs/report/img/) and
+`/v` verification, `/c` cooperative, `/bo` back-office, `/docs` API. More screens: [docs/report/img/](docs/report/img/) and
 [docs/demande-et-verger/](docs/demande-et-verger/).
-
-More: the request flow step by step in [docs/demande-et-verger/](docs/demande-et-verger/), the API at `/docs`.
 
 ---
 
@@ -160,9 +158,9 @@ dataset (orange trees photographed in 9 light conditions, every fruit labelled).
 | 0.903 | 0.886 | 0.884 | 0.874 | 0.791 | 0.788 | 0.744 | 0.718 | **0.671** |
 
 <p align="center">
-  <img src="ai/training/results.png" width="470" alt="Training curves">
+  <img src="ai/training/results.png" height="280" alt="Training curves">
   &nbsp;
-  <img src="ai/training/val_batch0_pred.jpg" width="300" alt="Predictions on validation images">
+  <img src="ai/training/val_batch0_pred.jpg" height="280" alt="Predictions on validation images">
 </p>
 <p align="center"><sub>Training curves (losses, precision, recall, mAP) · predictions on validation images.
 Other figures (PR curve, confusion matrix): <a href="ai/training/">ai/training/</a></sub></p>
