@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ghalogram — Architecture, pages and features</title>
+<style>
+/* Print layout: A4 portrait, rendered by headless Chrome (tools/steps-pdf.json).
+   Same identity as the product: software/web/styles.css and field_app/lib/theme.dart. */
+@font-face { font-family: "Poppins"; font-weight: 400; src: url("../../software/backend/app/pdf_assets/Poppins-Regular.ttf"); }
+@font-face { font-family: "Poppins"; font-weight: 500; src: url("../../software/backend/app/pdf_assets/Poppins-Medium.ttf"); }
+@font-face { font-family: "Poppins"; font-weight: 600; src: url("../../software/backend/app/pdf_assets/Poppins-SemiBold.ttf"); }
+@font-face { font-family: "Poppins"; font-weight: 700; src: url("../../software/field_app/assets/fonts/Poppins-Bold.ttf"); }
+:root {
+  --forest: #0B4527; --green: #14713D; --leaf: #3D9A3F; --lime: #8CC63F; --lime-soft: #E6F3D6;
+  --orange: #F28C28; --orange-deep: #DD6A0E; --orange-soft: #FFEEDC;
+  --bg: #F2F6F0; --surface: #FFFFFF; --surface-2: #EDF3EA; --line: #E2EAE0;
+  --ink: #10231A; --ink-2: #4F6157; --ink-3: #8C9A91; --bad: #D64545;
+  --f: "Poppins", system-ui, sans-serif; --mono: Consolas, "Cascadia Mono", monospace;
+}
+@page { size: A4; margin: 15mm 15mm 17mm 15mm;
+  @bottom-left { content: "Ghalogram · Architecture, pages and features"; font: 400 7pt "Poppins", sans-serif; color: #8C9A91; }
+  @bottom-right { content: counter(page); font: 600 8pt "Poppins", sans-serif; color: #14713D; }
+}
+@page cover { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+@page back { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html, body { margin: 0; background: #fff; color: var(--ink); }
+body { font: 400 9pt/1.6 var(--f); }
+h1, h2, h3, h4 { font-family: var(--f); font-weight: 600; letter-spacing: -0.015em; margin: 0; color: var(--ink); text-wrap: balance; }
+p { margin: 0 0 6pt; }
+b, strong { font-weight: 600; }
+code { font-family: var(--mono); font-size: .92em; background: var(--surface-2); color: var(--forest); padding: .3mm 1.4mm; border-radius: 1.4mm; }
+.break { break-before: page; }
+.avoid { break-inside: avoid; }
+.muted { color: var(--ink-3); }
+.eyebrow { font: 600 7pt var(--f); letter-spacing: .14em; text-transform: uppercase; color: var(--orange-deep); }
+
+/* ---------- cover */
+.cover { page: cover; height: 297mm; width: 210mm; position: relative; overflow: hidden; color: #fff; padding: 22mm 18mm;
+  background: radial-gradient(120mm 120mm at 85% 12%, rgba(140,198,63,.28), transparent 70%), linear-gradient(160deg, #0B4527 0%, #14713D 62%, #2E8B3E 100%); }
+.cover .dots { position: absolute; inset: 0; opacity: .13;
+  background-image: radial-gradient(circle, #fff 1.1mm, transparent 1.25mm); background-size: 9mm 9mm; mask-image: linear-gradient(200deg, #000 0%, transparent 55%); }
+.cover .brand { display: flex; align-items: center; gap: 4mm; position: relative; }
+.cover .brand .mark { width: 16mm; height: 16mm; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 2mm 6mm rgba(0,0,0,.18); }
+.cover .brand .mark img { width: 12.5mm; }
+.cover .brand b { font: 600 19pt var(--f); display: block; line-height: 1.1; }
+.cover .brand small { font: 400 8.5pt var(--f); opacity: .8; }
+.cover h1 { color: #fff; font: 700 38pt/1.04 var(--f); margin-top: 22mm; max-width: 160mm; position: relative; letter-spacing: -0.025em; }
+.cover h1 em { font-style: normal; color: var(--lime); }
+.cover .lead { color: #fff; font-size: 11.5pt; line-height: 1.55; max-width: 128mm; opacity: .9; margin-top: 7mm; position: relative; }
+.cover .chips { display: flex; gap: 2.4mm; margin-top: 7mm; position: relative; flex-wrap: wrap; }
+.cover .chips span { background: rgba(255,255,255,.14); border: .3mm solid rgba(255,255,255,.28); border-radius: 99mm; padding: 1.2mm 3.6mm; font: 500 8pt var(--f); }
+.cover .phones { position: absolute; left: 18mm; right: 18mm; bottom: 30mm; display: flex; gap: 6mm; justify-content: center; align-items: flex-end; }
+.cover .phones .ph { width: 44mm; border-radius: 7mm; padding: 1.6mm; background: #062A17; box-shadow: 0 6mm 16mm rgba(0,0,0,.35); }
+.cover .phones .ph img { display: block; width: 100%; aspect-ratio: 390/844; object-fit: cover; object-position: top; border-radius: 5.6mm; }
+.cover .phones .ph:nth-child(2) { width: 50mm; transform: translateY(-6mm); }
+.cover .meta { position: absolute; left: 18mm; right: 18mm; bottom: 12mm; display: flex; justify-content: space-between; font-size: 8pt; opacity: .85; border-top: .3mm solid rgba(255,255,255,.25); padding-top: 3.5mm; }
+
+/* ---------- chapter heads */
+.chapter { display: flex; align-items: center; gap: 4mm; margin: 0 0 2mm; }
+.chapter .n { width: 11mm; height: 11mm; border-radius: 50%; background: var(--orange); color: #fff; display: grid; place-items: center; font: 700 13pt var(--f); flex: none; }
+.chapter h2 { font-size: 20pt; line-height: 1.1; }
+.lead { font-size: 10pt; color: var(--ink-2); max-width: 160mm; margin-bottom: 5mm; }
+h3 { font-size: 12pt; margin: 6mm 0 2mm; color: var(--forest); }
+h4 { font-size: 9.6pt; margin: 3mm 0 1mm; }
+
+/* ---------- blocks */
+.card { background: var(--surface); border: .3mm solid var(--line); border-radius: 4mm; padding: 4.5mm; box-shadow: 0 1.2mm 4mm rgba(16,35,26,.05); }
+.tint { background: var(--bg); border-radius: 4mm; padding: 4.5mm; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3.5mm; margin: 4mm 0 5mm; }
+.kpi { background: var(--bg); border-radius: 4mm; padding: 3.8mm 4mm; position: relative; overflow: hidden; }
+.kpi::before { content: ""; position: absolute; left: 4mm; top: 0; width: 7mm; height: 1mm; border-radius: 0 0 1mm 1mm; background: var(--lime); }
+.kpi b { display: block; font: 700 16pt/1.15 var(--f); color: var(--forest); margin-top: 1mm; letter-spacing: -0.02em; }
+.kpi span { font-size: 7.6pt; color: var(--ink-2); line-height: 1.35; display: block; }
+.note { background: var(--orange-soft); border-radius: 3.5mm; padding: 3.2mm 4.2mm; font-size: 8.6pt; color: #7A3B06; }
+.note b { color: #8F4508; }
+.ok { background: var(--lime-soft); border-radius: 3.5mm; padding: 3.2mm 4.2mm; font-size: 8.6pt; color: #1F4D12; }
+ul.tight { margin: 1mm 0 3mm; padding-left: 4.5mm; } ul.tight li { margin: .6mm 0; }
+ul.tight li::marker { color: var(--orange); }
+
+table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 8.2pt; margin: 2.5mm 0 4mm; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th { text-align: left; font: 600 6.8pt var(--f); letter-spacing: .1em; text-transform: uppercase; color: #fff; background: var(--forest); padding: 2mm 2.6mm; }
+th:first-child { border-radius: 2.5mm 0 0 2.5mm; } th:last-child { border-radius: 0 2.5mm 2.5mm 0; }
+td { padding: 1.6mm 2.6mm; border-bottom: .25mm solid var(--line); vertical-align: top; }
+td:first-child { font-weight: 600; color: var(--forest); }
+pre { font: 7.8pt/1.55 var(--mono); background: #0C2418; color: #D5E8DA; border-radius: 3.5mm; padding: 3.5mm 4.5mm; white-space: pre-wrap; margin: 2mm 0 4mm; break-inside: avoid; }
+pre .c { color: #7FA08C; }
+
+.pill { display: inline-block; padding: .5mm 2.4mm; border-radius: 99mm; font: 600 7pt var(--f); background: var(--surface-2); color: var(--ink-2); }
+.pill.g { background: var(--lime-soft); color: var(--green); } .pill.o { background: var(--orange-soft); color: var(--orange-deep); }
+.pill.r { background: #FBE4E4; color: var(--bad); }
+
+/* ---------- screenshots */
+figure { margin: 0; break-inside: avoid; }
+figcaption { font-size: 7.6pt; color: var(--ink-2); margin-top: 2mm; line-height: 1.45; }
+figcaption b { color: var(--ink); }
+.browser { border-radius: 3.5mm; overflow: hidden; border: .3mm solid var(--line); box-shadow: 0 2mm 6mm rgba(16,35,26,.10); background: #fff; }
+.browser .bar { height: 6mm; background: var(--surface-2); display: flex; align-items: center; gap: 1.3mm; padding: 0 3mm; }
+.browser .bar i { width: 1.9mm; height: 1.9mm; border-radius: 50%; background: #CBD8C9; }
+.browser .bar span { margin-left: 3mm; font: 500 6.2pt var(--mono); color: var(--ink-3); background: #fff; border-radius: 2mm; padding: .4mm 3mm; }
+.browser img { display: block; width: 100%; }
+.phone { background: #0A1A11; border-radius: 6.5mm; padding: 1.5mm; box-shadow: 0 2.5mm 7mm rgba(16,35,26,.18); }
+.phone img { display: block; width: 100%; aspect-ratio: 390/844; object-fit: cover; object-position: top; border-radius: 5.2mm; }
+.phones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; align-items: start; }
+.phones.four { grid-template-columns: repeat(4, 1fr); gap: 4.5mm; }
+.phones figure .phone { width: 100%; }
+.phones.three figure .phone { width: 48mm; margin: 0 auto; }
+.side { display: grid; grid-template-columns: 1fr 52mm; gap: 7mm; align-items: start; }
+.side.l { grid-template-columns: 52mm 1fr; }
+.paper { border-radius: 2mm; overflow: hidden; box-shadow: 0 2mm 7mm rgba(16,35,26,.16); border: .3mm solid var(--line); }
+.paper img { display: block; width: 100%; }
+.num { display: inline-grid; place-items: center; width: 5mm; height: 5mm; border-radius: 50%; background: var(--orange); color: #fff; font: 700 7pt var(--f); margin-right: 1.4mm; vertical-align: 1px; }
+
+/* ---------- architecture diagram */
+.arch { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 6mm; align-items: stretch; margin: 3mm 0 3mm; }
+.zone { border-radius: 4.5mm; padding: 4mm; position: relative; }
+.zone h4 { margin: 0 0 2.6mm; font-size: 8.4pt; letter-spacing: .08em; text-transform: uppercase; }
+.zone.field { background: var(--lime-soft); } .zone.field h4 { color: var(--green); }
+.zone.server { background: var(--forest); color: #fff; } .zone.server h4 { color: var(--lime); }
+.zone.people { background: var(--orange-soft); } .zone.people h4 { color: var(--orange-deep); }
+.box { background: #fff; border-radius: 3mm; padding: 2mm 2.8mm; margin-bottom: 2mm; box-shadow: 0 .8mm 2.5mm rgba(16,35,26,.08); }
+.box:last-child { margin-bottom: 0; }
+.box b { display: block; font-size: 8.4pt; color: var(--ink); }
+.box span { display: block; font-size: 7pt; color: var(--ink-2); line-height: 1.35; }
+.zone.server .box { background: rgba(255,255,255,.1); box-shadow: none; border: .3mm solid rgba(255,255,255,.16); }
+.zone.server .box b { color: #fff; } .zone.server .box span { color: #C9E3CF; }
+.link { text-align: center; font: 600 6.8pt var(--f); color: var(--orange-deep); margin: 1.5mm 0; }
+.arrow-h { position: absolute; top: 50%; right: -5.5mm; width: 5mm; height: 0; border-top: .6mm solid var(--orange); }
+.arrow-h::after { content: ""; position: absolute; right: -.6mm; top: -1.5mm; border: 1.2mm solid transparent; border-left: 1.8mm solid var(--orange); }
+
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 3mm 0 4mm; }
+.flow .st { background: var(--bg); border-radius: 3.5mm; padding: 3.4mm; position: relative; }
+.flow .st b { font: 600 8.6pt var(--f); display: block; margin-bottom: .8mm; color: var(--forest); padding-right: 6mm; }
+.flow .st span { font-size: 7.4pt; color: var(--ink-2); line-height: 1.4; display: block; }
+.flow .st .k { position: absolute; top: 2.8mm; right: 3mm; font: 700 12pt var(--f); color: var(--orange); }
+.timeline { display: grid; gap: 2mm; margin: 2mm 0; }
+.timeline .row { display: grid; grid-template-columns: 27mm 1fr; gap: 4mm; align-items: start; break-inside: avoid; }
+.timeline .who { font: 600 7.6pt var(--f); color: var(--green); text-align: right; padding-top: .4mm; }
+.timeline .what { border-left: .7mm solid var(--orange); padding: .2mm 0 .2mm 4mm; font-size: 8.5pt; }
+
+.toc { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10mm; margin-top: 4mm; }
+.toc a { display: flex; gap: 3mm; align-items: baseline; padding: 2.3mm 0; border-bottom: .25mm solid var(--line); color: var(--ink); font-size: 9.6pt; text-decoration: none; }
+.toc a b { color: var(--orange); width: 7mm; font-weight: 700; }
+.toc a small { margin-left: auto; color: var(--ink-3); font-size: 7.4pt; }
+.tree { font: 7.3pt/1.5 var(--mono); background: var(--bg); border-radius: 3.5mm; padding: 3.5mm 4.5mm; white-space: pre; color: var(--ink); }
+.tree .c { color: var(--ink-3); }
+
+/* ---------- back cover */
+.back { page: back; height: 297mm; width: 210mm; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 5mm;
+  background: linear-gradient(160deg, #0B4527 0%, #14713D 70%, #2E8B3E 100%); }
+.back .mark { width: 26mm; height: 26mm; border-radius: 50%; background: #fff; display: grid; place-items: center; }
+.back .mark img { width: 20mm; }
+.back h2 { color: #fff; font-size: 24pt; }
+.back p { opacity: .88; max-width: 125mm; font-size: 10pt; }
+</style>
+</head>
+<body>
+
+<!-- ================================================================ COVER -->
+<section class="cover">
+  <div class="dots"></div>
+  <div class="brand">
+    <div class="mark"><img src="img/logo-mark.png" alt=""></div>
+    <div><b>Ghalogram</b><small>Know what is on the trees before you sell</small></div>
+  </div>
+  <h1>Architecture, pages <em>and features</em></h1>
+  <p class="lead">How the Ghalogram software turns a walk through an orchard into a sealed, verifiable crop report, and what each person sees: the operator in the field, the grower and the buyer, the cooperative, and the Ghalogram team.</p>
+  <div class="chips"><span>Field app · Flutter</span><span>API · FastAPI</span><span>Bluetooth wand or photo per tree</span><span>Ed25519 seal</span><span>PDF reports</span></div>
+  <div class="phones">
+    <div class="ph"><img src="img/field-photo-walk.jpg" alt=""></div>
+    <div class="ph"><img src="img/phone-report.jpg" alt=""></div>
+    <div class="ph"><img src="img/field-result.jpg" alt=""></div>
+  </div>
+  <div class="meta"><span>Team Orbis · IEEE SUP'COM SB · TSYP 14 · AOTN challenge</span><span>November 2026</span></div>
+</section>
+
+<!-- ================================================================ CONTENTS -->
+<section>
+  <p class="eyebrow">Contents</p>
+  <h2 style="font-size:22pt;margin-top:1mm">What is in this guide</h2>
+  <div class="toc">
+    <a href="#c1"><b>1</b>Ghalogram at a glance<small>3</small></a>
+    <a href="#c2"><b>2</b>System architecture<small>4</small></a>
+    <a href="#c3"><b>3</b>From a walk to a sealed report<small>6</small></a>
+    <a href="#c4"><b>4</b>The field app<small>8</small></a>
+    <a href="#c5"><b>5</b>Measuring with photos<small>12</small></a>
+    <a href="#c6"><b>6</b>The client report and its PDF<small>13</small></a>
+    <a href="#c7"><b>7</b>Verifying a report<small>16</small></a>
+    <a href="#c8"><b>8</b>The cooperative space<small>17</small></a>
+    <a href="#c9"><b>9</b>The back-office<small>18</small></a>
+    <a href="#c10"><b>10</b>Data, access and API<small>19</small></a>
+    <a href="#c11"><b>11</b>Running it, tests<small>20</small></a>
+    <a href="#c12"><b>12</b>Status and next steps<small>21</small></a>
+  </div>
+
+  <div class="tint" style="margin-top:9mm">
+    <h4 style="margin-top:0">About this document</h4>
+    <p style="margin:0">It covers the <b>software</b> built by the software team: the field app, the API server, the estimation engine, the seal and the web pages. The wand's hardware and the fruit-detection model are built by the rest of Team Orbis; they plug into the software through the <b>data contract</b> (<code>software/contract/data-contract.md</code>). The technical reference that goes with this guide is <code>ARCHITECTURE.md</code> at the root of the repository.</p>
+  </div>
+  <div class="note" style="margin-top:4mm"><b>About the numbers.</b> Every tonnage, price and accuracy figure shown here comes from simulated orchards and demo data. Prices and calibration values are illustrative until the field trial, and the photo analysis is a demo analyser until the detection model is delivered (chapter 12).</div>
+</section>
+
+<!-- ================================================================ 1 -->
+<section class="break" id="c1">
+  <div class="chapter"><span class="n">1</span><h2>Ghalogram at a glance</h2></div>
+  <p class="lead">In Tunisia much of the citrus crop is sold on the tree before harvest ("vente sur pied"). The buyer, the <i>khaddar</i>, estimates the tonnage by eye, and a wrong guess costs the grower, the buyer or the cooperative. Ghalogram replaces the guess with a measurement and a report both sides can trust.</p>
+
+  <div class="kpis">
+    <div class="kpi"><b>90 %</b><span>range: the true crop lies inside it 9 times out of 10</span></div>
+    <div class="kpi"><b>2 modes</b><span>Bluetooth wand, or one photo per tree with the phone</span></div>
+    <div class="kpi"><b>Ed25519</b><span>signature on every report; one changed digit is detected</span></div>
+    <div class="kpi"><b>4 spaces</b><span>field app, client report, cooperative space, back-office</span></div>
+  </div>
+
+  <h3>The idea in four steps</h3>
+  <div class="flow">
+    <div class="st"><span class="k">1</span><b>Walk</b><span>A Ghalogram operator walks sections of the orchard drawn at random. The wand (or the phone camera) counts the fruit tree by tree.</span></div>
+    <div class="st"><span class="k">2</span><b>Sweep</b><span>On trees drawn at random, the operator measures one part up close: there, almost every fruit is seen and sized.</span></div>
+    <div class="st"><span class="k">3</span><b>Estimate</b><span>The server corrects the walking count with the close counts (ratio estimator) and gives kilograms with an honest 90 % range.</span></div>
+    <div class="st"><span class="k">4</span><b>Seal</b><span>The report is signed. Its code lets anyone check it was issued by Ghalogram and never changed.</span></div>
+  </div>
+
+  <h3>Who uses what</h3>
+  <table>
+    <thead><tr><th>Person</th><th>Part of the product</th><th>What they get</th></tr></thead>
+    <tbody>
+      <tr><td>Operator</td><td>Field app on a phone</td><td>Visits of the day, drawn route, guided walk and close measurements, upload, sealed result with its code</td></tr>
+      <tr><td>Grower, owner, khaddar</td><td>Client report <code>/r/…</code> (link or QR code, no account)</td><td>Tonnes and range, fair on-tree price, sell-or-pick comparison, fruit state, photos, PDF to share</td></tr>
+      <tr><td>Anyone holding a report</td><td>Verification <code>/v</code></td><td>Genuine, modified or revoked, by code or by dropping the PDF</td></tr>
+      <tr><td>SMSA cooperative manager</td><td>Cooperative space <code>/c</code></td><td>Members' total, volume safe to promise to a buyer, contract planner, ripeness, visits</td></tr>
+      <tr><td>Ghalogram team</td><td>Back-office <code>/bo</code></td><td>Customers, orchards, visits and consent, reports, weighed harvests and accuracy, accounts</td></tr>
+      <tr><td>Hardware and AI team</td><td>Data contract</td><td>The exact messages, Bluetooth service and photo-analysis output the software expects</td></tr>
+    </tbody>
+  </table>
+  <div class="ok"><b>Business model.</b> Ghalogram sells a measurement <b>service</b> (60 DT for the first hectare, 15 DT per extra hectare). Our operators carry the wand; there is no payment inside the product.</div>
+</section>
+
+<!-- ================================================================ 2 -->
+<section class="break" id="c2">
+  <div class="chapter"><span class="n">2</span><h2>System architecture</h2></div>
+  <p class="lead">Three parts: what happens in the orchard, one server that computes and seals, and web pages for everyone else. A single server address serves the API and the pages, so report links, QR codes and verification always agree.</p>
+
+  <div class="arch" style="margin-bottom:1mm">
+    <div class="zone field">
+      <h4>In the orchard</h4>
+      <div class="box"><b>Wand</b><span>depth camera, LED ring, fan, 60 GHz radar, IMU, Raspberry Pi 5 · hardware + AI team</span></div>
+      <div class="link">Bluetooth LE · contract v1.0</div>
+      <div class="box"><b>or the phone camera</b><span>one photo per tree, close photo of each drawn part</span></div>
+      <div class="link">↓</div>
+      <div class="box"><b>Field app</b><span>Flutter · Android, iOS, web · route draw, GPS, session recorder</span></div>
+      <span class="arrow-h"></span>
+    </div>
+    <div class="zone server">
+      <h4>Ghalogram server · FastAPI</h4>
+      <div class="box"><b>REST API</b><span>accounts and roles, visits, orchard plans, photos, sessions, reports, cooperatives, back-office</span></div>
+      <div class="box"><b>Photo analysis</b><span>fruit count per tree photo and close photo (demo analyser until the model is delivered)</span></div>
+      <div class="box"><b>Estimation engine</b><span>ratio estimator per tree face, zone expansion, size→weight, bootstrap 90 % range</span></div>
+      <div class="box"><b>Seal</b><span>canonical JSON · SHA-256 · Ed25519 · verification code · PDF with the signed report inside</span></div>
+      <div class="box"><b>PostgreSQL</b><span>SQLite in development · photos in <code style="background:rgba(255,255,255,.12);color:#fff">MEDIA_DIR</code></span></div>
+      <span class="arrow-h"></span>
+    </div>
+    <div class="zone people">
+      <h4>Web pages</h4>
+      <div class="box"><b>/r · client report</b><span>link or QR code, no account, French and Arabic</span></div>
+      <div class="box"><b>/v · verification</b><span>by code or by dropping the PDF</span></div>
+      <div class="box"><b>/c · cooperative space</b><span>login of the SMSA manager</span></div>
+      <div class="box"><b>/bo · back-office</b><span>Ghalogram team login</span></div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:4mm">Components</h3>
+  <table>
+    <thead><tr><th style="width:30mm">Part</th><th>What it does</th><th style="width:42mm">Technology</th></tr></thead>
+    <tbody>
+      <tr><td>Data contract</td><td>Every message between wand and phone, the Bluetooth service (§1.1) and the photo exchange (§9)</td><td>Markdown + JSON Schema</td></tr>
+      <tr><td>Field app</td><td>Operator's tool: visits, wand pairing or photo mode, random route, guided walk, close measurements, upload, result</td><td>Flutter 3, flutter_reactive_ble, camera, geolocator</td></tr>
+      <tr><td>API server</td><td>Accounts, orchards, visits, session intake, photos, estimation, sealing, verification, cooperative totals, back-office</td><td>Python 3.11+, FastAPI, SQLAlchemy 2, Alembic</td></tr>
+      <tr><td>Estimation engine</td><td>Turns a session's message log into kilograms with a 90 % range, price, fruit state and quality grade</td><td>Pure Python module</td></tr>
+      <tr><td>Seal and PDF</td><td>Signs the report, derives its code; builds the 2-page PDF with the signed report attached</td><td>cryptography, ReportLab, pypdf</td></tr>
+      <tr><td>Web pages</td><td>Client report, verification, cooperative space, back-office; light and dark; French and Arabic</td><td>HTML, CSS, JavaScript modules, no build step</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="break">
+  <h3 style="margin-top:0">Repository layout</h3>
+  <div class="tree">AOTN/
+├── ARCHITECTURE.md            <span class="c">technical reference</span>
+├── Livrables/                 <span class="c">challenge deliverables: Phase 1, 2.1, 2.2</span>
+├── docs/                      <span class="c">this guide (PDF) and its sources</span>
+└── software/
+    ├── contract/              <span class="c">data-contract.md · wand-messages.schema.json</span>
+    ├── mock/                  <span class="c">generate_session.py (virtual orchard + wand) · tree_photos.py</span>
+    ├── backend/
+    │   ├── app/
+    │   │   ├── main.py        <span class="c">FastAPI app, serves the web pages</span>
+    │   │   ├── models.py      <span class="c">tables · schemas.py: request and response shapes</span>
+    │   │   ├── security.py    <span class="c">argon2 passwords, JWT logins, roles</span>
+    │   │   ├── contract.py    <span class="c">checks uploaded sessions against the JSON Schema</span>
+    │   │   ├── estimation/    <span class="c">engine.py (method) · reference.py (calibration, prices)</span>
+    │   │   ├── services.py    <span class="c">session intake → sealed report · cooperative totals</span>
+    │   │   ├── photos.py      <span class="c">photo storage, checks, link to the report</span>
+    │   │   ├── vision/        <span class="c">analyzer.py (demo analyser, same output as the model)</span>
+    │   │   ├── sealing.py     <span class="c">canonical JSON, SHA-256, Ed25519, verification codes</span>
+    │   │   ├── pdf_report.py  <span class="c">report PDF with the signed report attached</span>
+    │   │   ├── routers/       <span class="c">auth · field · reports & verification · coops · admin</span>
+    │   │   └── cli.py         <span class="c">signing key, admin account, demo data</span>
+    │   ├── migrations/        <span class="c">Alembic</span>
+    │   └── tests/             <span class="c">19 API tests</span>
+    ├── field_app/
+    │   ├── lib/
+    │   │   ├── wand/          <span class="c">WandLink · BleWand + scanner · BLE framing · CameraWand</span>
+    │   │   ├── session/       <span class="c">route_planner.dart · recorder.dart (builds the bundle)</span>
+    │   │   ├── field/gps.dart <span class="c">one gps_fix per second while walking</span>
+    │   │   ├── screens/       <span class="c">login, home tabs, prepare, walk & sweep, result</span>
+    │   │   └── widgets/       <span class="c">design components, orchard map, camera, tree parts</span>
+    │   ├── assets/            <span class="c">logo, Poppins (bundled: works offline)</span>
+    │   └── test/              <span class="c">BLE framing, route planner, screen renders, photo end-to-end</span>
+    └── web/                   <span class="c">index.html · styles.css · app.js (/r, /v) · coop.js · bo.js · i18n.js</span></div>
+
+  <h3>Design system</h3>
+  <div class="grid2">
+    <div>
+      <p>The field app, the web pages and the PDF report share one identity built around the logo: <b>green first</b>, and <b>warm orange second</b> for whatever needs attention now: the drawn route, the part to measure, the 90 % range and the main field action.</p>
+      <p>Pale leaf background, white rounded cards with soft shadows, green gradient headers with an aerial-orchard dot pattern, pill buttons, the Poppins typeface (bundled, so nothing is downloaded in the field), entrance and count-up animations, light and dark modes.</p>
+    </div>
+    <div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:2.5mm">
+        <div style="height:14mm;border-radius:3mm;background:#0B4527"></div><div style="height:14mm;border-radius:3mm;background:#14713D"></div><div style="height:14mm;border-radius:3mm;background:#8CC63F"></div><div style="height:14mm;border-radius:3mm;background:#F28C28"></div>
+        <span style="font-size:7pt">Forest<br><code>#0B4527</code></span><span style="font-size:7pt">Green<br><code>#14713D</code></span><span style="font-size:7pt">Lime<br><code>#8CC63F</code></span><span style="font-size:7pt">Orange<br><code>#F28C28</code></span>
+      </div>
+      <p class="muted" style="font-size:7.6pt;margin-top:3mm">Tokens: <code>field_app/lib/theme.dart</code> and <code>web/styles.css</code>. Components: <code>field_app/lib/widgets/ui.dart</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ 3 -->
+<section class="break" id="c3">
+  <div class="chapter"><span class="n">3</span><h2>From a walk to a sealed report</h2></div>
+  <p class="lead">One visit, from planning to the link the client opens. The phone records every message in both directions; the server recomputes everything from that log, so the figure shown during the walk is only a preview.</p>
+
+  <div class="timeline">
+    <div class="row"><div class="who">Back-office</div><div class="what">Plans the visit (orchard, date, operator, price) and records the <b>owner's consent</b>. Without consent the visit cannot start.</div></div>
+    <div class="row"><div class="who">Field app</div><div class="what">Downloads the orchard plan (zones, satellite tree positions) and <b>draws the route</b>: at least two sections per zone, random start; the seed is logged so anyone can redo the draw.</div></div>
+    <div class="row"><div class="who">Field app → wand</div><div class="what"><code>session_start</code> with the route, the stop policy and the seed; then a <code>gps_fix</code> every second.</div></div>
+    <div class="row"><div class="who">Wand → field app</div><div class="what">One <code>tree_observed</code> per tree: walking count per canopy part, fruit sizes, image quality. When the draw picks a tree, <code>stop_request</code> with its <b>exact draw probabilities</b>, then <code>sweep_progress</code> and <code>sweep_result</code> (close count, diameters, ripeness, damage, radar).</div></div>
+    <div class="row"><div class="who">Photo mode</div><div class="what">The phone plays the wand's part: each tree photo is analysed by the server and becomes the same <code>tree_observed</code>; the phone runs the same draw and asks for a close photo of the drawn part.</div></div>
+    <div class="row"><div class="who">Field app → API</div><div class="what"><code>POST /sessions</code> with the bundle: orchard snapshot, route, stop policy, seed and the full message log.</div></div>
+    <div class="row"><div class="who">API</div><div class="what">Checks the bundle against the schema, the visit and consent, and the photos (uploaded by this operator for this session, same SHA-256) → <b>estimates</b> → <b>seals</b> → stores. A refused session (too few stops) can be completed in the field and sent again; once sealed, it is closed.</div></div>
+    <div class="row"><div class="who">Client</div><div class="what">Opens the report link or scans its QR code; downloads the PDF; shares the verification code with the buyer.</div></div>
+  </div>
+
+  <h3>The estimation method</h3>
+  <div class="grid2">
+    <div>
+      <ul class="tight">
+        <li><b>Walking count</b> of every tree passed: it misses fruit hidden in the canopy, but it ranks big and small trees.</li>
+        <li><b>Close measurements</b> on tree parts drawn at random by the wand, each with a known probability: there, almost every fruit is counted and sized.</li>
+        <li><b>Ratio</b> close / walking count on the drawn parts, separately for the alley face and the row face, corrects every walked tree.</li>
+        <li>Division by the close-detection rate, then expansion to each zone.</li>
+      </ul>
+    </div>
+    <div>
+      <ul class="tight">
+        <li><b>Kilograms</b> from the measured diameters and a size→weight model per variety.</li>
+        <li><b>90 % range</b> by bootstrap: sections, stops and the detection rate are resampled 2,000 times.</li>
+        <li>Also: fair on-tree price, sell-or-pick comparison, sizes, ripeness, damage, tree map, the range after each stop, and six quality checks that give the grade <span class="pill g">A</span> <span class="pill o">B</span> <span class="pill r">C</span>.</li>
+      </ul>
+    </div>
+  </div>
+  <table>
+    <thead><tr><th>Simulated orchards (40 each)</th><th>Error of the estimate</th><th>True crop inside the 90 % range</th><th>Average half-width</th></tr></thead>
+    <tbody>
+      <tr><td>300 trees</td><td>−1.8 % ± 6.0 %</td><td>37 / 40 (92 %)</td><td>± 11.3 %</td></tr>
+      <tr><td>200 trees</td><td>−1.1 % ± 7.6 %</td><td>34 / 40 (85 %)</td><td>± 11.6 %</td></tr>
+    </tbody>
+  </table>
+  <p class="muted" style="font-size:7.8pt">Because the trees to measure are drawn by the wand and not chosen by the operator, nobody can raise the estimate by picking the best trees.</p>
+</section>
+
+<section class="break">
+  <h3 style="margin-top:0">The seal: why a report cannot be changed</h3>
+  <div class="flow">
+    <div class="st"><span class="k">1</span><b>Canonical text</b><span>The report is written as canonical JSON: sorted keys, no spaces, UTF-8. Same content, same bytes.</span></div>
+    <div class="st"><span class="k">2</span><b>Fingerprint</b><span>Its SHA-256. Changing one digit changes the fingerprint completely.</span></div>
+    <div class="st"><span class="k">3</span><b>Signature</b><span>Ed25519 with Ghalogram's private key, which never leaves the server. The public key is at <code>/verify/key</code>.</span></div>
+    <div class="st"><span class="k">4</span><b>Code</b><span>A short code like <code>GH-56VQ-MQBX</code>, derived from the fingerprint, printed with a QR code.</span></div>
+  </div>
+  <div class="grid2">
+    <div class="tint">
+      <h4 style="margin-top:0">What is sealed</h4>
+      <ul class="tight" style="margin-bottom:0">
+        <li>The estimate, the range, the price and every figure of the report</li>
+        <li>The method's inputs: each drawn stop with its probabilities</li>
+        <li>The <b>SHA-256 of every field photo</b>: a photo cannot be swapped later</li>
+        <li>The key id, the date, the operator and the orchard</li>
+      </ul>
+    </div>
+    <div class="tint">
+      <h4 style="margin-top:0">What the server keeps</h4>
+      <ul class="tight" style="margin-bottom:0">
+        <li>A registry of every fingerprint it issued, under its code</li>
+        <li>The exact signed text, so the report is always reproduced identically</li>
+        <li>A <b>revoked</b> flag: a revoked report says so on its page and in verification</li>
+        <li>1,000 bootstrap outcomes per report, for cooperative totals</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note" style="margin-top:4mm">The <b>PDF</b> of a report carries the exact signed report as an attached file. Dropping the PDF on <code>/v</code> checks that attachment: if someone edits the figures in the attachment, the fingerprint no longer matches and the page says <b>modified</b>.</div>
+</section>
+
+<!-- ================================================================ 4 -->
+<section class="break" id="c4">
+  <div class="chapter"><span class="n">4</span><h2>The field app</h2></div>
+  <p class="lead">The operator's tool, in French, built for sunlight (light mode by default) and one-handed use. After login, three tabs sit in a floating bar: <b>Visites</b>, <b>Canne</b> and <b>Profil</b>.</p>
+  <div class="phones four">
+    <figure><div class="phone"><img src="img/field-login.jpg" alt=""></div><figcaption><b>Login</b> with the account given by Ghalogram. <b>Réglages</b> (top right) sets the server address.</figcaption></figure>
+    <figure><div class="phone"><img src="img/field-home-live.jpg" alt=""></div><figcaption><b>Visites:</b> the orchards to measure today and next, with the measuring mode and its state at the top.</figcaption></figure>
+    <figure><div class="phone"><img src="img/field-canne.jpg" alt=""></div><figcaption><b>Canne:</b> choose <b>Photo par arbre</b> or <b>Canne Bluetooth</b>; search, pair and remember a wand.</figcaption></figure>
+    <figure><div class="phone"><img src="img/field-profile.jpg" alt=""></div><figcaption><b>Profil:</b> server address, dark mode, how reports are signed, version, logout.</figcaption></figure>
+  </div>
+
+</section>
+
+<section class="break">
+  <h3 style="margin-top:0">Preparing a visit</h3>
+  <div class="side">
+    <div>
+      <p>Opening a visit shows the orchard card (trees, area, number of sections) and <b>today's route</b> on the orchard map: the walked sections, drawn at random in each zone, are the orange lines.</p>
+      <p><b>Before starting</b>, the app checks what a valid measurement needs:</p>
+      <ul class="tight">
+        <li>the measuring mode is ready (wand connected and charged, or camera available);</li>
+        <li>the phone's position is available (one fix per second is recorded);</li>
+        <li>the owner's consent is recorded.</li>
+      </ul>
+      <p>The measurement starts with <b>Glisser pour démarrer</b>, a slide control, so it never starts by accident in a pocket.</p>
+      <div class="tint"><b>Why a random route?</b> If the operator chose where to walk, the estimate could lean towards the best rows. The draw is reproducible from the seed stored in the session.</div>
+    </div>
+    <figure><div class="phone"><img src="img/field-prepare.jpg" alt=""></div><figcaption><b>Prepare:</b> map with the drawn route, zones, checks, slide to start.</figcaption></figure>
+  </div>
+</section>
+
+<section class="break">
+  <h3 style="margin-top:0">Walking with the Bluetooth wand</h3>
+  <div class="phones">
+    <figure><div class="phone"><img src="img/field-walk.jpg" alt=""></div><figcaption><b>Walk:</b> status strip (link, battery, GPS accuracy, time), section progress, trees counted on the map, live counts.</figcaption></figure>
+    <figure><div class="phone"><img src="img/field-sweep.jpg" alt=""></div><figcaption><b>Sweep:</b> the screen turns orange. The part to measure is highlighted on the tree; the coverage ring fills as the head passes 30–50 cm from the leaves.</figcaption></figure>
+    <figure><div class="phone"><img src="img/field-sweep-done.jpg" alt=""></div><figcaption><b>Part covered:</b> fruit found, radar flags, then back to walking. <b>Arrêt inaccessible</b> skips a part only if it is unsafe.</figcaption></figure>
+  </div>
+  <div class="grid2" style="margin-top:5mm">
+    <div>
+      <h4>The Bluetooth link</h4>
+      <ul class="tight">
+        <li>The wand is a BLE GATT server named <code>GH-W-&lt;serial&gt;</code>, with an RX, a TX and an INFO characteristic (contract §1.1).</li>
+        <li>Both directions are a byte stream of JSON lines; the app reassembles messages across packets.</li>
+        <li>If the link drops, the app reconnects by itself and keeps the session; a gap in the message numbers triggers a <code>resend_request</code>.</li>
+      </ul>
+    </div>
+    <div>
+      <h4>During the walk</h4>
+      <ul class="tight">
+        <li>Warnings from the wand appear in plain French: too fast, blurred image, low light, overheating.</li>
+        <li>The <b>harvest preview</b> updates as stops come in; the sealed figure comes from the server.</li>
+        <li>Pause, finish, or abandon (nothing is sent; the visit stays open).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="break">
+  <h3 style="margin-top:0">Sending and the sealed result</h3>
+  <div class="side l">
+    <figure><div class="phone"><img src="img/field-result.jpg" alt=""></div><figcaption><b>Result:</b> tonnes, range, grade, trees, stops, time, verification code, report link.</figcaption></figure>
+    <div>
+      <p><b>Terminer et envoyer</b> uploads the session. A few seconds later the server answers with the sealed report:</p>
+      <ul class="tight">
+        <li>the estimate in tonnes and its 90 % range, with the quality grade;</li>
+        <li>trees measured, random stops, duration;</li>
+        <li>the <b>verification code</b>, spelled out so it can be read aloud;</li>
+        <li><b>Copier le lien du rapport</b> to send the client their report.</li>
+      </ul>
+      <p>If the server refuses the session, for example with too few random stops, the app says why. The operator resumes the same session, completes the route and sends again.</p>
+      <h4 style="margin-top:6mm">Dark mode</h4>
+      <div style="display:grid;grid-template-columns:40mm 1fr;gap:5mm;align-items:start">
+        <div class="phone"><img src="img/field-walk-dark.jpg" alt=""></div>
+        <p style="font-size:8.4pt">Light mode stays the default because it reads better in full sun. Dark mode is one switch in <b>Profil</b>, for early mornings and evenings.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ 5 -->
+<section class="break" id="c5">
+  <div class="chapter"><span class="n">5</span><h2>Measuring with photos</h2></div>
+  <p class="lead">Until the wand is delivered, and as a fallback in the field, the operator can measure with the phone camera: one photo per tree along the drawn route, and a close photo of each part the draw picks. The server analyses each photo; everything after that is identical to the wand.</p>
+  <div class="phones four">
+    <figure><div class="phone"><img src="img/field-photo-walk.jpg" alt=""></div><figcaption><b>Next tree:</b> "Arbre 5 sur 20 · Rang 2, côté gauche". Frame the whole tree and shoot.</figcaption></figure>
+    <figure><div class="phone"><img src="img/field-photo-analysed.jpg" alt=""></div><figcaption><b>Analysed:</b> each photo comes back from the server with the fruit circled and counted.</figcaption></figure>
+    <figure><div class="phone"><img src="img/field-photo-close.jpg" alt=""></div><figcaption><b>Drawn tree:</b> the screen turns orange: "Photo de près: côté rang, milieu".</figcaption></figure>
+    <figure><div class="phone"><img src="img/field-photo-found.jpg" alt=""></div><figcaption><b>Close count:</b> fruit found on that part, then back to the route.</figcaption></figure>
+  </div>
+  <div class="grid2" style="margin-top:5mm">
+    <div>
+      <h4>How it stays the same method</h4>
+      <p><code>CameraWand</code> plays the wand's role towards the session recorder. Every analysed photo becomes a contract message: <code>tree_observed</code>, then <code>stop_request</code> when the draw (same formula, same seed) picks the tree, then <code>sweep_result</code> after the close photo. The bundle, the estimator and the seal do not change.</p>
+    </div>
+    <div>
+      <h4>What happens to the photos</h4>
+      <ul class="tight">
+        <li><code>POST /operator/photos</code>: stored (original and annotated copy), analysed, answered with the contract fields.</li>
+        <li>At upload, each photo must belong to this operator and session, with the same SHA-256.</li>
+        <li>Their fingerprints are <b>sealed into the report</b>, and the client sees them in a gallery.</li>
+        <li>No camera (a computer without webcam)? <b>Importer une photo</b> takes image files.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note" style="margin-top:3mm"><b>Demo analyser.</b> Until the AI team delivers the fruit detector, the server returns plausible figures derived from the photo's fingerprint (the same photo always gives the same result). The real model replaces it with the same output (contract §9); nothing else changes.</div>
+</section>
+
+<!-- ================================================================ 6 -->
+<section class="break" id="c6">
+  <div class="chapter"><span class="n">6</span><h2>The client report and its PDF</h2></div>
+  <p class="lead">What the grower, the owner or the buyer opens from the link or the QR code: no account, readable on a phone, in French or Arabic. It is built to be read before negotiating a price.</p>
+  <figure><div class="browser"><div class="bar"><i></i><i></i><i></i><span>localhost:8000/r/7eHD…QXc4</span></div><img src="img/report-hero.jpg" alt=""></div>
+    <figcaption><b>The headline.</b> 28.9 tonnes of Thomson navel on Lotfi's orchard, most likely between 26.9 and 31.8 t (90 %), grade A from 23 random stops. Next to it, the <b>fair on-tree price</b>: kilos measured × the current price range for this variety, a shared basis for both parties.</figcaption></figure>
+  <div class="grid2" style="margin-top:5mm">
+    <figure><div class="browser"><div class="bar"><i></i><i></i><i></i><span>Vendre sur pied, ou récolter ?</span></div><img src="img/report-choice.jpg" alt=""></div>
+      <figcaption><b>Sell on the tree or pick?</b> Both options from the same kilos: on-tree price against picking, transport and market costs.</figcaption></figure>
+    <figure><div class="browser"><div class="bar"><i></i><i></i><i></i><span>Où sont les fruits</span></div><img src="img/report-map.jpg" alt=""></div>
+      <figcaption><b>Where the fruit is.</b> Every walked tree coloured by its estimated crop; circles mark the trees measured up close; tonnes per zone.</figcaption></figure>
+  </div>
+</section>
+
+<section class="break">
+  <figure><div class="browser"><div class="bar"><i></i><i></i><i></i><span>Photos des arbres</span></div><img src="img/report-photos.jpg" alt=""></div>
+    <figcaption><b>Photos of the trees.</b> In photo mode, every tree photo and every close photo is in the report, with the fruit found. Clicking a photo opens the untouched original. Their SHA-256 are part of the seal.</figcaption></figure>
+  <div class="grid2" style="margin-top:5mm">
+    <figure><div class="browser"><div class="bar"><i></i><i></i><i></i><span>Quelle confiance accorder ?</span></div><img src="img/report-confidence.jpg" alt=""></div>
+      <figcaption><b>How much to trust the figure.</b> The range narrowing after each stop, and the six quality checks behind the grade.</figcaption></figure>
+    <figure><div class="browser"><div class="bar"><i></i><i></i><i></i><span>Sceau</span></div><img src="img/report-seal.jpg" alt=""></div>
+      <figcaption><b>The seal.</b> Verification code, QR code, fingerprint and key id; <b>Vérifier ce rapport</b> and <b>Télécharger le rapport (PDF)</b>.</figcaption></figure>
+  </div>
+</section>
+
+<section class="break">
+  <h3 style="margin-top:0">On a phone</h3>
+  <div class="phones four" style="gap:5mm">
+    <figure><div class="phone"><img src="img/phone-report.jpg" alt=""></div><figcaption><b>The report</b> on a phone, where most clients open it.</figcaption></figure>
+    <figure><div class="phone"><img src="img/phone-photos.jpg" alt=""></div><figcaption><b>Photos</b> with the fruit circled and counted.</figcaption></figure>
+    <figure><div class="phone"><img src="img/phone-verify-ar.jpg" alt=""></div><figcaption><b>Verification</b> in Arabic, right to left, dark mode.</figcaption></figure>
+    <figure><div class="phone"><img src="img/phone-coop-ar.jpg" alt=""></div><figcaption><b>Cooperative planner</b> in Arabic, dark mode.</figcaption></figure>
+  </div>
+  <h3>The report as a PDF</h3>
+  <p>One click gives a two-page A4 PDF, designed like the pages, to send by WhatsApp or e-mail or to print for the negotiation. The <b>exact signed report is attached inside the PDF</b>, so the PDF itself can be checked on <code>/v</code>.</p>
+  <div class="grid2" style="gap:8mm;margin:3mm 12mm 0">
+    <figure><div class="paper"><img src="img/pdf-report-1.jpg" alt=""></div><figcaption><b>Page 1:</b> orchard, estimate and range, fair price, key figures, sell-or-pick, fruit state.</figcaption></figure>
+    <figure><div class="paper"><img src="img/pdf-report-2.jpg" alt=""></div><figcaption><b>Page 2:</b> quality checks, photos of the trees, seal with QR code, verification code and fingerprint.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ================================================================ 7 -->
+<section class="break" id="c7">
+  <div class="chapter"><span class="n">7</span><h2>Verifying a report</h2></div>
+  <p class="lead">A buyer receives a report as a link, a printout or a PDF. Before paying, they check it in seconds, without an account.</p>
+  <figure><div class="browser"><div class="bar"><i></i><i></i><i></i><span>localhost:8000/v/GH-56VQ-MQBX</span></div><img src="img/verify.jpg" alt=""></div>
+    <figcaption><b>Verification page.</b> Typing the code (or scanning the QR code) shows what Ghalogram registered under it: orchard, variety, estimate, date and fingerprint. Below, <b>Vérifier un rapport PDF</b> checks a file someone sent.</figcaption></figure>
+  <table style="margin-top:5mm">
+    <thead><tr><th>Answer</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill g">Authentique</span></td><td>The file's fingerprint matches the registry and the Ed25519 signature is valid: issued by Ghalogram, unchanged.</td></tr>
+      <tr><td><span class="pill o">Modifié</span></td><td>The file differs from what was sealed under this code, even by one digit.</td></tr>
+      <tr><td><span class="pill r">Retiré</span></td><td>Ghalogram revoked the report (for example a measurement error); its page says so too.</td></tr>
+    </tbody>
+  </table>
+  <p class="muted" style="font-size:7.8pt">A report a logged-in user may not see answers "not found", so codes cannot be probed. Anyone can also check the signature offline with the public key published at <code>/verify/key</code>.</p>
+</section>
+
+<!-- ================================================================ 8 -->
+<section class="break" id="c8">
+  <div class="chapter"><span class="n">8</span><h2>The cooperative space</h2></div>
+  <p class="lead">An SMSA cooperative sells its members' crop together and must promise volumes to buyers in advance. This space adds up the members' sealed reports into a volume it can commit to.</p>
+  <figure><div class="browser"><div class="bar"><i></i><i></i><i></i><span>localhost:8000/c</span></div><img src="img/coop-hero.jpg" alt="" style="height:88mm;object-fit:cover;object-position:top"></div>
+    <figcaption><b>Cooperative volume and forward contracts.</b> The members' total with its 90 % range, and the <b>volume safe to commit</b>: what the cooperative holds with 90 % confidence. The planner on the right gives the chance of delivering any volume and the contract value at the cooperative's price.</figcaption></figure>
+  <div class="grid2" style="margin-top:5mm">
+    <figure><div class="browser"><div class="bar"><i></i><i></i><i></i><span>Membres</span></div><img src="img/coop-table.jpg" alt=""></div>
+      <figcaption><b>Members.</b> Each measured orchard with its variety, trees, range, quality, ripeness, status and a link to its sealed report.</figcaption></figure>
+    <figure><div class="browser"><div class="bar"><i></i><i></i><i></i><span>Carte · maturité</span></div><img src="img/coop-map.jpg" alt=""></div>
+      <figcaption><b>Where the volume is, and when.</b> Map of the members' orchards; ripeness ranking to order picking and deliveries.</figcaption></figure>
+  </div>
+  <div class="tint avoid" style="margin-top:4mm">
+    <h4 style="margin-top:0">How the total is computed</h4>
+    <p style="margin:0">For each measured orchard the server keeps 1,000 bootstrap outcomes. The cooperative total is drawn by adding one outcome per orchard; orchards not measured yet are projected from measured orchards of the same variety. The safe volume is the 10th percentile of these totals. Views: measured orchards only, or with the projection; filter by variety. Arabic and dark mode are available, as on the client pages (chapter 6).</p>
+  </div>
+</section>
+
+<!-- ================================================================ 9 -->
+<section class="break" id="c9">
+  <div class="chapter"><span class="n">9</span><h2>The back-office</h2></div>
+  <p class="lead">Where the Ghalogram team runs the service: customers and orchards, visits and consent, reports, weighed harvests, accuracy and accounts. Admin login only, in French.</p>
+  <div class="grid2">
+    <figure><div class="browser"><div class="bar"><i></i><i></i><i></i><span>localhost:8000/bo</span></div><img src="img/bo-overview.jpg" alt=""></div>
+      <figcaption><b>Overview:</b> sealed reports, tonnes measured, open visits, accuracy; upcoming visits and the grade of recent reports.</figcaption></figure>
+    <figure><div class="browser"><div class="bar"><i></i><i></i><i></i><span>/bo/visites</span></div><img src="img/bo-visits.jpg" alt=""></div>
+      <figcaption><b>Visits:</b> plan, assign an operator, set the price, record the owner's <b>consent</b> (required to measure), cancel.</figcaption></figure>
+    <figure><div class="browser"><div class="bar"><i></i><i></i><i></i><span>/bo/rapports</span></div><img src="img/bo-reports.jpg" alt=""></div>
+      <figcaption><b>Reports:</b> every sealed report; open it, revoke it, and after the sale record the <b>weighed harvest</b>.</figcaption></figure>
+    <figure><div class="browser"><div class="bar"><i></i><i></i><i></i><span>/bo/precision</span></div><img src="img/bo-accuracy.jpg" alt=""></div>
+      <figcaption><b>Accuracy:</b> estimate against weighed harvest for each orchard: average error, bias and share inside the announced range (target 90 %).</figcaption></figure>
+  </div>
+  <div class="grid3" style="margin-top:5mm">
+    <div class="tint"><h4 style="margin-top:0">Clients and Vergers</h4><p style="margin:0;font-size:8.2pt">Customer profiles (no login): their orchards, reports with a link to send again, visits. Orchards with search; codes are created automatically.</p></div>
+    <div class="tint"><h4 style="margin-top:0">Accès</h4><p style="margin:0;font-size:8.2pt"><b>Équipe Ghalogram</b> (admins, operators) and <b>Coopératives</b> (managers); deactivate an access (never your own). Customers have no login.</p></div>
+    <div class="tint"><h4 style="margin-top:0">Why accuracy matters</h4><p style="margin:0;font-size:8.2pt">Weighed harvests are the proof the product works, and they feed the recalibration of the size→weight tables and the detection rate.</p></div>
+  </div>
+</section>
+
+<!-- ================================================================ 10 -->
+<section class="break" id="c10">
+  <div class="chapter"><span class="n">10</span><h2>Data, access and API</h2></div>
+  <div class="grid2">
+    <div>
+      <h3 style="margin-top:2mm">Tables</h3>
+      <table>
+        <thead><tr><th>Table</th><th>Holds</th></tr></thead>
+        <tbody>
+          <tr><td>coops</td><td>cooperative, season, reports in the season contract</td></tr>
+          <tr><td>customers</td><td>grower, owner, khaddar or coop that orders reports</td></tr>
+          <tr><td>users</td><td>logins with a role</td></tr>
+          <tr><td>orchards</td><td>code, variety, trees, location, zones, tree positions</td></tr>
+          <tr><td>visits</td><td>date, operator, price, owner's consent, status</td></tr>
+          <tr><td>wand_sessions</td><td>uploaded bundle and its fingerprint</td></tr>
+          <tr><td>reports</td><td>signed text, fingerprint, signature, code, share token, bootstrap draws</td></tr>
+          <tr><td>tree_photos</td><td>field photos, their analysis, their report</td></tr>
+          <tr><td>ground_truths</td><td>weighed harvest after the sale</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3 style="margin-top:2mm">Roles</h3>
+      <table>
+        <thead><tr><th>Role</th><th>Can</th></tr></thead>
+        <tbody>
+          <tr><td>operator</td><td>own visits, orchard plans, photos, upload sessions, own reports</td></tr>
+          <tr><td>coop_manager</td><td>their cooperative's dashboard and members' reports</td></tr>
+          <tr><td>admin</td><td>everything in the back-office</td></tr>
+          <tr><td>no login</td><td>a report by its share link; verify a code or a file. Customers (growers, owners, khaddars) are profiles without account or password</td></tr>
+        </tbody>
+      </table>
+      <div class="tint" style="font-size:8.2pt"><b>Security.</b> argon2 password hashes, JWT logins, role checks on every route, Ed25519 private key kept on the server, photos checked by SHA-256 at upload.</div>
+    </div>
+  </div>
+  <h3>API</h3>
+  <table>
+    <thead><tr><th style="width:24mm">Area</th><th>Endpoints</th><th style="width:26mm">Role</th></tr></thead>
+    <tbody>
+      <tr><td>Login</td><td><code>POST /auth/token</code> · <code>GET /auth/me</code></td><td>all</td></tr>
+      <tr><td>Field app</td><td><code>GET /operator/visits</code> · <code>POST /operator/visits/{id}/start</code> · <code>GET /operator/orchards/{code}/plan</code> · <code>POST /operator/photos</code> · <code>POST /sessions</code></td><td>operator</td></tr>
+      <tr><td>Reports</td><td><code>GET /reports</code> · <code>GET /reports/{code}</code> · <code>POST /reports/{code}/ground-truth</code></td><td>by role</td></tr>
+      <tr><td>Public</td><td><code>GET /public/reports/{token}</code> · <code>…/pdf</code> · <code>…/photos/{id}</code> · <code>GET /verify/key</code> · <code>GET /verify/{code}</code> · <code>POST /verify/{code}/check</code> · <code>POST /verify/file</code></td><td>none</td></tr>
+      <tr><td>Cooperatives</td><td><code>GET /coops/mine</code> · <code>/coops/{id}/dashboard</code> · <code>/volume</code> · <code>/commitment?kg=</code></td><td>coop manager, admin</td></tr>
+      <tr><td>Back-office</td><td><code>/admin/overview</code> · <code>/admin/visits</code> · <code>/admin/orchards</code> · <code>/admin/customers</code> · <code>/admin/coops</code> · <code>/admin/users</code> · <code>/admin/reports</code> · <code>…/revoke</code> · <code>/admin/accuracy</code></td><td>admin</td></tr>
+    </tbody>
+  </table>
+  <p class="muted" style="font-size:7.8pt">Interactive documentation at <code>/docs</code> when the server runs. Web pages: <code>/r/{token}</code>, <code>/v</code>, <code>/v/{code}</code>, <code>/c</code>, <code>/bo</code>, <code>/bo/{section}</code>.</p>
+</section>
+
+<!-- ================================================================ 11 -->
+<section class="break" id="c11">
+  <div class="chapter"><span class="n">11</span><h2>Running it, tests</h2></div>
+  <div class="grid2">
+    <div>
+      <h3 style="margin-top:2mm">Server and web pages</h3>
+<pre><span class="c"># in software/backend</span>
+python -m venv .venv
+.venv/Scripts/python -m pip install -e ".[dev]"
+.venv/Scripts/alembic upgrade head
+.venv/Scripts/python -m app.cli seed-demo
+.venv/Scripts/python -m app.cli seed-coop-demo
+.venv/Scripts/python -m uvicorn app.main:app --port 8000</pre>
+      <p style="font-size:8.2pt">Then open <code>/v</code>, <code>/c</code>, <code>/bo</code> and <code>/docs</code> on <code>http://localhost:8000</code>. The signing key is created in <code>.keys/</code> on first start in development.</p>
+    </div>
+    <div>
+      <h3 style="margin-top:2mm">Field app</h3>
+<pre><span class="c"># in software/field_app</span>
+flutter pub get
+flutter run -d &lt;phone&gt;    <span class="c"># Bluetooth wand</span>
+flutter run -d chrome     <span class="c"># photo mode, webcam</span></pre>
+      <p style="font-size:8.2pt">On a phone, the server address (login screen <b>Réglages</b>, or <b>Profil → Serveur</b>) is the computer's address on the local network, not <code>localhost</code>.</p>
+      <h4>Demo accounts (local database only)</h4>
+      <table>
+        <tbody>
+          <tr><td>amine@ghalogram.tn</td><td>operator · field app</td></tr>
+          <tr><td>elamal@example.tn</td><td>coop manager · <code>/c</code></td></tr>
+          <tr><td>admin@ghalogram.tn</td><td>admin · <code>/bo</code></td></tr>
+        </tbody>
+      </table>
+      <p class="muted" style="font-size:7.6pt">Password printed by <code>seed-demo</code>.</p>
+    </div>
+  </div>
+  <h3>Tests</h3>
+  <table>
+    <thead><tr><th style="width:44mm">Suite</th><th>Checks</th></tr></thead>
+    <tbody>
+      <tr><td>Backend · 19 tests</td><td>login and roles; visits and consent; contract validation; sealing and idempotent upload; completing a refused session; edited reports detected with the public key; access rules; cooperative totals and commitments; weighed harvest and accuracy; back-office; web pages; photo upload, analysis and sealing; foreign photos refused; report PDF and edited PDF detected</td></tr>
+      <tr><td>protocol_test.dart</td><td>BLE framing (split and merged packets, bad lines skipped); route planner (two sections per zone, reproducible from the seed)</td></tr>
+      <tr><td>screens_test.dart</td><td>renders every operator screen with a test-only fake wand (the wand-mode screenshots in chapter 4)</td></tr>
+      <tr><td>photo_e2e_test.dart</td><td>against a running server: photos along the whole route become a sealed report with its photos; a refused session is resumed, completed and accepted</td></tr>
+    </tbody>
+  </table>
+  <div class="tint" style="font-size:8.2pt"><b>Configuration</b> (<code>software/backend/.env</code>, never committed): <code>DATABASE_URL</code>, <code>JWT_SECRET</code>, <code>SIGNING_KEY_PATH</code>, <code>SIGNING_KEY_ID</code>, <code>PUBLIC_VERIFY_URL</code>, <code>REPORT_CONVERGENCE</code>, <code>MEDIA_DIR</code>, <code>ENVIRONMENT</code>.</div>
+</section>
+
+<!-- ================================================================ 12 -->
+<section class="break" id="c12">
+  <div class="chapter"><span class="n">12</span><h2>Status and next steps</h2></div>
+  <table>
+    <thead><tr><th style="width:40mm">Part</th><th style="width:22mm">Status</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Server, estimation, seal, roles</td><td><span class="pill g">Working</span></td><td>19 tests pass; validated on simulated orchards</td></tr>
+      <tr><td>Client report, PDF, verification</td><td><span class="pill g">Working</span></td><td>French and Arabic, light and dark, photos, verifiable PDF</td></tr>
+      <tr><td>Cooperative space, back-office</td><td><span class="pill g">Working</span></td><td>demo cooperative of 18 orchards</td></tr>
+      <tr><td>Field app, photo mode</td><td><span class="pill g">Working</span></td><td>end to end with the phone or computer camera</td></tr>
+      <tr><td>Field app, Bluetooth wand</td><td><span class="pill o">Ready</span></td><td>implements contract §1.1; not yet run against the wand hardware</td></tr>
+      <tr><td>Photo analysis</td><td><span class="pill o">Demo</span></td><td>plausible figures, not a real count, until the detector is delivered</td></tr>
+      <tr><td>Calibration and prices</td><td><span class="pill o">Illustrative</span></td><td>to replace with the field trial and real price bulletins</td></tr>
+      <tr><td>Online hosting</td><td><span class="pill r">To do</span></td><td>HTTPS server with PostgreSQL for the demo and the pilot</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Plugging in the rest of the team's work</h3>
+  <div class="grid2">
+    <div class="card">
+      <h4 style="margin-top:0">Hardware: the wand</h4>
+      <ul class="tight" style="margin-bottom:0">
+        <li>Advertise <code>GH-W-&lt;serial&gt;</code> with the Ghalogram GATT service (contract §1.1).</li>
+        <li>Send the messages of the contract as JSON lines; validate them against <code>wand-messages.schema.json</code>.</li>
+        <li>A mock session (<code>software/mock/generate_session.py</code>) shows the expected stream.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">AI: the fruit detector</h4>
+      <ul class="tight" style="margin-bottom:0">
+        <li>Replace <code>_detect_tree</code> and <code>_detect_sweep</code> in <code>backend/app/vision/analyzer.py</code>.</li>
+        <li>Return the same fields (contract §9): walking count per canopy part and sizes for a tree photo; close count, diameters, ripeness and damage for a close photo.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Next steps</h3>
+  <table>
+    <thead><tr><th style="width:40mm">Topic</th><th>Next step</th></tr></thead>
+    <tbody>
+      <tr><td>Field trial</td><td>pick and weigh trees to calibrate size→weight and the close-detection rate; measure the real accuracy</td></tr>
+      <tr><td>Sealing time</td><td>run the estimate (≈10 s with the confidence curve) in a background job and notify the app</td></tr>
+      <tr><td>Small orchards</td><td>85 % instead of 90 % coverage with two sections per zone: rescaled bootstrap or three shorter sections</td></tr>
+      <tr><td>Cooperative range</td><td>add the shared calibration uncertainty between orchards</td></tr>
+      <tr><td>Offline field work</td><td>keep sessions on the phone and send them when the network is back</td></tr>
+      <tr><td>Later</td><td>3D views from the wand's point clouds in the report; Arabic in the field app</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================================================================ BACK -->
+<section class="back">
+  <div class="mark"><img src="img/logo-mark.png" alt=""></div>
+  <h2>Ghalogram</h2>
+  <p>A fair price starts with knowing what is on the trees.</p>
+  <p style="font-size:8.5pt;opacity:.7">Team Orbis · IEEE SUP'COM Student Branch · TSYP 14 · AOTN challenge</p>
+</section>
+
+</body>
+</html>
