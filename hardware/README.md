@@ -9,7 +9,7 @@ A pole carried by the operator with a camera head, a Raspberry Pi and its batter
 | `impression/stl/` | One STL per printed part, oriented for printing (01_yoke … 15_jauge_tube_bouchon, 16a/16b ball joint of the phone holder) |
 | `impression/plateaux/` | Print plates (STL + top view) |
 | `forearm_rest/` | Forearm rest: `forearm_rest.py` → `forearm_rest.stl` |
-| `photos/` | Printers, fixing tests, wiring, camera ribbon, push button, phone holder (`support_tel/`) |
+| `photos/` | **The assembled wand (`canne_assemblee/`)**, printers, fixing tests, wiring, camera ribbon, push button, phone holder (`support_tel/`) |
 
 ## Rebuild
 
