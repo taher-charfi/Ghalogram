@@ -1,0 +1,12 @@
+# Wand program on the Raspberry Pi, installed in the existing environment ~/ghalo/env:
+#   pip install -r requirements.txt
+# Bluetooth peripheral (GATT server) on BlueZ, the Pi's Bluetooth stack
+bless>=0.2.6
+# push button on the handle: preinstalled on Raspberry Pi OS; with an env made with --system-site-packages
+# pip finds it and installs nothing ("Requirement already satisfied")
+gpiozero
+# Already in ~/ghalo/env, not listed here on purpose (big, installed once for the detector):
+#   ultralytics 8.4 (YOLO + ByteTrack), ncnn, torch (CPU), opencv-python, numpy
+#   picamera2 comes from Raspberry Pi OS (env created with --system-site-packages)
+# I2C of the Phase 2.1 head sensors (--imu mpu6050, --radar xm125); enable I2C with raspi-config first
+smbus2

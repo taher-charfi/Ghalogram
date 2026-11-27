@@ -1,0 +1,20 @@
+# Ghalogram wand program, started at boot (step F).
+# Installed by ../installer_service.sh into /etc/systemd/system/ghalo-canne.service
+[Unit]
+Description=Ghalogram - programme de la canne (Bluetooth GH-W-0001)
+After=bluetooth.target
+Wants=bluetooth.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/ghalo/wand_pi
+ExecStart=/home/pi/ghalo/env/bin/python canne.py --serie 0001
+Environment=PYTHONUNBUFFERED=1
+# no terminal under systemd: stdin is /dev/null, the keyboard is simply unavailable (the button works)
+StandardInput=null
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

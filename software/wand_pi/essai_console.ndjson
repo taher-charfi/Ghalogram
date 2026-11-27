@@ -1,0 +1,6 @@
+{"v":"1.0","type":"session_start","session_id":"00000000-0000-4000-8000-0000000e5541","seq":0,"t_ms":0,"orchard_id":"ESSAI","species":"citrus","variety":"Maltaise demi-sanguine","seed":42,"route":[{"section_id":1,"row_id":1,"trees_expected":10},{"section_id":2,"row_id":2,"trees_expected":10}],"stop_policy":{"base_rate":0.18,"pi_min":0.03,"pi_max":0.6}}
+{"v":"1.0","type":"gps_fix","session_id":"00000000-0000-4000-8000-0000000e5541","seq":1,"t_ms":1000,"lat":36.6487,"lon":10.5952,"acc_m":3.5,"speed_mps":0.6,"heading_deg":90}
+{"v":"1.0","type":"control","action":"pause","session_id":"00000000-0000-4000-8000-0000000e5541","seq":2,"t_ms":2000}
+{"v":"1.0","type":"control","action":"resume","session_id":"00000000-0000-4000-8000-0000000e5541","seq":3,"t_ms":3000}
+{"v":"1.0","type":"resend_request","session_id":"00000000-0000-4000-8000-0000000e5541","seq":4,"t_ms":4000,"from_seq":0,"to_seq":0}
+{"v":"1.0","type":"control","action":"end","session_id":"00000000-0000-4000-8000-0000000e5541","seq":5,"t_ms":5000}
