@@ -1,0 +1,3 @@
+# shell scripts must keep LF endings (macOS / Linux), batch files CRLF (Windows)
+*.sh  text eol=lf
+*.bat text eol=crlf

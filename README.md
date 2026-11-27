@@ -4,6 +4,10 @@
 
 Ghalogram measures the crop on an orchard's trees before an on-tree sale ("vente sur pied"). An operator walks the orchard with a wand (or takes one photo per tree with a phone); the software turns that into a **sealed, verifiable report**: kilograms on the trees with a 90 % range, a fair on-tree price and the state of the fruit. Cooperatives add up their members' reports into a volume they can promise to buyers.
 
+> **Jury: test the prototype in 5 minutes** — double-click **`start_demo.bat`** (Windows) or run
+> **`./start_demo.sh`** (macOS / Linux), then open http://localhost:8000. Step-by-step tour, demo accounts and the
+> Android app: **[JURY.md](JURY.md)**. The Android app (APK) is on the [Releases](https://github.com/taher-charfi/Ghalogram/releases) page.
+
 ## The product in four parts
 
 | Folder | Part | What is in it |
@@ -56,6 +60,8 @@ Ghalograme_phase3/
 ## Run it locally
 
 Requirements: Python 3.11+, Flutter 3.x (field app).
+
+Quickest: `start_demo.bat` / `./start_demo.sh` do all the server steps below ([JURY.md](JURY.md)).
 
 ```bash
 cd software/backend
