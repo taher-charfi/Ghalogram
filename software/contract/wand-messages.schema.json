@@ -1,0 +1,835 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ghalogram.tn/schema/wand-messages/1.0",
+  "title": "Ghalogram wand <-> app messages v1.1 (wire version 1.0)",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/session_start"
+    },
+    {
+      "$ref": "#/$defs/gps_fix"
+    },
+    {
+      "$ref": "#/$defs/control"
+    },
+    {
+      "$ref": "#/$defs/resend_request"
+    },
+    {
+      "$ref": "#/$defs/route_update"
+    },
+    {
+      "$ref": "#/$defs/status"
+    },
+    {
+      "$ref": "#/$defs/tree_observed"
+    },
+    {
+      "$ref": "#/$defs/stop_request"
+    },
+    {
+      "$ref": "#/$defs/sweep_progress"
+    },
+    {
+      "$ref": "#/$defs/sweep_result"
+    },
+    {
+      "$ref": "#/$defs/session_summary"
+    }
+  ],
+  "$defs": {
+    "envelope": {
+      "type": "object",
+      "required": [
+        "v",
+        "type",
+        "session_id",
+        "seq",
+        "t_ms"
+      ],
+      "properties": {
+        "v": {
+          "const": "1.0"
+        },
+        "type": {
+          "type": "string"
+        },
+        "session_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "t_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "chunk": {
+          "type": "object",
+          "properties": {
+            "index": {
+              "type": "integer"
+            },
+            "total": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "gps": {
+      "type": "object",
+      "required": [
+        "lat",
+        "lon",
+        "acc_m"
+      ],
+      "properties": {
+        "lat": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "lon": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "acc_m": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "part": {
+      "type": "object",
+      "required": [
+        "face",
+        "level"
+      ],
+      "properties": {
+        "face": {
+          "enum": [
+            "alley",
+            "row"
+          ]
+        },
+        "level": {
+          "enum": [
+            "low",
+            "mid",
+            "high"
+          ]
+        }
+      }
+    },
+    "parts_counts": {
+      "type": "object",
+      "description": "Walk count per part, keys face_level",
+      "properties": {
+        "alley_low": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "alley_mid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "alley_high": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "row_low": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "row_mid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "row_high": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "alley_low",
+        "alley_mid",
+        "alley_high",
+        "row_low",
+        "row_mid",
+        "row_high"
+      ]
+    },
+    "pointcloud": {
+      "type": "object",
+      "required": [
+        "file",
+        "points",
+        "bytes",
+        "sha256"
+      ],
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "points": {
+          "type": "integer"
+        },
+        "bytes": {
+          "type": "integer"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "session_start": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "session_start"
+        },
+        "orchard_id": {
+          "type": "string"
+        },
+        "species": {
+          "enum": [
+            "citrus",
+            "olive",
+            "date",
+            "pomegranate",
+            "apple"
+          ]
+        },
+        "variety": {
+          "type": "string"
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "route": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "section_id",
+              "row_id",
+              "trees_expected"
+            ],
+            "properties": {
+              "section_id": {
+                "type": "integer"
+              },
+              "row_id": {
+                "type": "integer"
+              },
+              "zone_id": {
+                "type": "string"
+              },
+              "trees_expected": {
+                "type": "integer"
+              },
+              "start": {
+                "$ref": "#/$defs/gps"
+              },
+              "end": {
+                "$ref": "#/$defs/gps"
+              },
+              "alley_id": {
+                "type": "integer"
+              },
+              "side": {
+                "enum": [
+                  "left",
+                  "right"
+                ]
+              },
+              "first_tree_idx": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "direction": {
+                "enum": [
+                  1,
+                  -1
+                ]
+              },
+              "reserve": {
+                "type": "boolean",
+                "default": false
+              }
+            }
+          }
+        },
+        "stop_policy": {
+          "type": "object",
+          "required": [
+            "base_rate",
+            "pi_min",
+            "pi_max"
+          ],
+          "properties": {
+            "base_rate": {
+              "type": "number"
+            },
+            "pi_min": {
+              "type": "number"
+            },
+            "pi_max": {
+              "type": "number"
+            },
+            "target_rel_halfwidth": {
+              "type": "number"
+            },
+            "max_stops": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "required": [
+        "orchard_id",
+        "species",
+        "variety",
+        "seed",
+        "route",
+        "stop_policy"
+      ]
+    },
+    "gps_fix": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/envelope"
+        },
+        {
+          "$ref": "#/$defs/gps"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "gps_fix"
+        },
+        "speed_mps": {
+          "type": "number"
+        },
+        "heading_deg": {
+          "type": "number"
+        }
+      }
+    },
+    "control": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "control"
+        },
+        "action": {
+          "enum": [
+            "pause",
+            "resume",
+            "skip_stop",
+            "end",
+            "user_sweep"
+          ]
+        },
+        "tree_id": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "action"
+      ]
+    },
+    "resend_request": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "resend_request"
+        },
+        "from_seq": {
+          "type": "integer"
+        },
+        "to_seq": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "from_seq",
+        "to_seq"
+      ]
+    },
+    "status": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "status"
+        },
+        "battery_pct": {
+          "type": "number"
+        },
+        "temp_c": {
+          "type": "number"
+        },
+        "mode": {
+          "enum": [
+            "idle",
+            "walk",
+            "stop",
+            "sync"
+          ]
+        },
+        "fps": {
+          "type": "number"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "too_fast",
+              "blur",
+              "low_light",
+              "radar_off",
+              "storage_low",
+              "overheat",
+              "tree_skipped"
+            ]
+          }
+        },
+        "section_id": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "trees_in_section": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "step": {
+          "enum": [
+            "wait_section",
+            "walking",
+            "wait_sweep",
+            "sweeping",
+            "done"
+          ]
+        }
+      },
+      "required": [
+        "battery_pct",
+        "mode",
+        "warnings"
+      ]
+    },
+    "tree_observed": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "tree_observed"
+        },
+        "tree_id": {
+          "type": "integer"
+        },
+        "row_id": {
+          "type": "integer"
+        },
+        "section_id": {
+          "type": "integer"
+        },
+        "side": {
+          "enum": [
+            "left",
+            "right"
+          ]
+        },
+        "gps": {
+          "$ref": "#/$defs/gps"
+        },
+        "walk_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "parts": {
+          "$ref": "#/$defs/parts_counts"
+        },
+        "diam_hist": {
+          "type": "object",
+          "required": [
+            "min_mm",
+            "bin_mm",
+            "counts"
+          ],
+          "properties": {
+            "min_mm": {
+              "const": 40
+            },
+            "bin_mm": {
+              "const": 5
+            },
+            "counts": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 14,
+              "maxItems": 14
+            }
+          }
+        },
+        "canopy": {
+          "type": "object",
+          "properties": {
+            "height_m": {
+              "type": "number"
+            },
+            "width_m": {
+              "type": "number"
+            },
+            "volume_m3": {
+              "type": "number"
+            }
+          }
+        },
+        "quality": {
+          "type": "object",
+          "properties": {
+            "blur_ratio": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "speed_mps": {
+              "type": "number"
+            },
+            "frames": {
+              "type": "integer"
+            },
+            "occlusion_est": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "tree_idx": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "click_t_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "methods": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "tree_id",
+        "row_id",
+        "section_id",
+        "side",
+        "gps",
+        "walk_count",
+        "parts",
+        "diam_hist",
+        "quality"
+      ]
+    },
+    "stop_request": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "stop_request"
+        },
+        "stop_id": {
+          "type": "integer"
+        },
+        "tree_id": {
+          "type": "integer"
+        },
+        "part": {
+          "$ref": "#/$defs/part"
+        },
+        "pi_tree": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "pi_part": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "draw_u": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "draw_method": {
+          "enum": [
+            "sha256-v1"
+          ]
+        }
+      },
+      "required": [
+        "stop_id",
+        "tree_id",
+        "part",
+        "pi_tree",
+        "pi_part",
+        "draw_u"
+      ]
+    },
+    "sweep_progress": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "sweep_progress"
+        },
+        "stop_id": {
+          "type": "integer"
+        },
+        "coverage_pct": {
+          "type": "number"
+        },
+        "fruits_found": {
+          "type": "integer"
+        },
+        "radar_flags_open": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "stop_id",
+        "coverage_pct",
+        "fruits_found"
+      ]
+    },
+    "sweep_result": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "sweep_result"
+        },
+        "stop_id": {
+          "type": "integer"
+        },
+        "tree_id": {
+          "type": "integer"
+        },
+        "part": {
+          "$ref": "#/$defs/part"
+        },
+        "close_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "walk_count_part": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "diameters_mm": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "ripeness": {
+          "type": "object",
+          "properties": {
+            "green": {
+              "type": "integer"
+            },
+            "turning": {
+              "type": "integer"
+            },
+            "ripe": {
+              "type": "integer"
+            }
+          }
+        },
+        "damage": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "integer"
+            },
+            "types": {
+              "type": "object",
+              "properties": {
+                "scar": {
+                  "type": "integer"
+                },
+                "rot": {
+                  "type": "integer"
+                },
+                "pest": {
+                  "type": "integer"
+                },
+                "sunburn": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "radar": {
+          "type": "object",
+          "properties": {
+            "flags": {
+              "type": "integer"
+            },
+            "confirmed": {
+              "type": "integer"
+            },
+            "radar_only": {
+              "type": "integer"
+            }
+          }
+        },
+        "coverage_pct": {
+          "type": "number"
+        },
+        "duration_s": {
+          "type": "number"
+        },
+        "fan_used": {
+          "type": "boolean"
+        },
+        "user_chosen": {
+          "type": "boolean",
+          "default": false
+        },
+        "pointcloud": {
+          "$ref": "#/$defs/pointcloud"
+        },
+        "methods": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "stop_id",
+        "tree_id",
+        "part",
+        "close_count",
+        "walk_count_part",
+        "diameters_mm",
+        "coverage_pct"
+      ]
+    },
+    "session_summary": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "session_summary"
+        },
+        "trees_observed": {
+          "type": "integer"
+        },
+        "stops_done": {
+          "type": "integer"
+        },
+        "stops_skipped": {
+          "type": "integer"
+        },
+        "fruits_walk_total": {
+          "type": "integer"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pointcloud"
+          }
+        }
+      },
+      "required": [
+        "trees_observed",
+        "stops_done",
+        "fruits_walk_total"
+      ]
+    },
+    "route_update": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/envelope"
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "route_update"
+        },
+        "activate": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "zone_id": {
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "heterogeneity"
+          ]
+        },
+        "cv": {
+          "type": "number",
+          "minimum": 0
+        },
+        "threshold": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "activate"
+      ]
+    }
+  }
+}
