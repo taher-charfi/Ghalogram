@@ -10,7 +10,7 @@ You can test three parts of it, from the quickest to the most complete:
 | | What you test | Time | You need |
 |---|---|---|---|
 | **1** | Server and web pages: grower request, back-office, sealed reports, verification, cooperative | 5-10 min | a computer with Python 3.11+ |
-| **2** | The Android field app, without the wand (one photo per tree, counted by our model) | +10 min | an Android phone on the same Wi-Fi |
+| **2** | The Android field app: how it was tested (APK on the operator's phone), how it works, screenshots; optionally run it from source | 5 min (reading) | optional: Flutter |
 | **3** | The wand program, without the hardware (simulation and tests) | 5 min | same as 1 |
 
 The physical wand is shown in the demo video and in [`hardware/`](hardware/) (design pages, printed parts, photos).
@@ -36,7 +36,7 @@ your local database.
 |---|---|---|
 | `admin@ghalogram.tn` | Ghalogram team | back-office `/bo` |
 | `elamal@example.tn` | cooperative manager | `/c` |
-| `amine@ghalogram.tn` | field operator | Android app (part 2) |
+| `amine@ghalogram.tn` | field operator | field app (part 2) |
 
 **Suggested tour** (all at http://localhost:8000):
 
@@ -63,25 +63,44 @@ prints each estimate next to the true crop of the virtual orchard.
 
 ---
 
-## 2. The Android field app (without the wand)
+## 2. The Android field app (how it was tested, and how to try it)
 
-1. Download **`Ghalogram-field-app.apk`** from the
-   [Releases page](https://github.com/taher-charfi/Ghalogram/releases) and install it on an Android phone
-   (allow installing from this source when asked).
-2. Keep the server of part 1 running. Put the phone **on the same Wi-Fi** as the computer. Find the computer's
-   address: Windows `ipconfig` (*IPv4 address*), macOS `ipconfig getifaddr en0`. On Windows, if a firewall window
-   asks, **allow Python**.
-3. In the app, on the login screen, tap **Réglages** (top right) and set the server to
-   `http://<computer address>:8000` (not `localhost`).
-4. Log in as `amine@ghalogram.tn`.
-5. **Canne** tab: choose the mode **Photo par arbre** (no wand needed).
-6. Open a visit of the day, follow the guided walk: the app shows which trees to measure; take **one photo per
-   tree** (an orange tree, or a photo of oranges on a screen). The server counts the oranges with our
-   **YOLO11n model** and returns the annotated photo.
-7. Finish the visit: the app uploads it and shows the **sealed result**; the report also appears in `/bo`.
+The operator's app is in [`software/field_app/`](software/field_app/) (Flutter). **We tested it as an Android APK
+built from this code and installed on the operator's phone**, including in a real orchard on 26 November 2026:
+the phone shared its connection, the wand and a laptop running the server joined it, and the app drove the visit.
 
-With the wand (Bluetooth mode, demo video), the same app shows a live camera view with a box around each orange,
-counts tree by tree, guides the operator on a GPS map and asks for the close sweeps drawn at random.
+**How it works, step by step**
+
+1. The operator logs in (server address in *Réglages*) and sees the **visits of the day**.
+2. **Orchard plan**: outline, row direction and tree grid read on the satellite image; the operator checks it.
+3. **Route**: the app draws the row sections to walk at random (4 per zone, plus 2 reserves added only if the
+   trees are very uneven). The draw is recorded so the server can redo it.
+4. **Measure**, in one of two modes (*Canne* tab):
+   - **Wand (Bluetooth)**: the app sends the route and its GPS fix every second to the wand. The operator presses
+     the handle button at each trunk; the wand counts the oranges tree by tree and asks for **close sweeps on
+     trees drawn at random**. The app shows a **live camera view** (a box around each orange, "you are filming a
+     tree", count per tree) or a **GPS map** of the route, and logs every message both ways.
+   - **Photo per tree** (no wand): one photo per tree; the server counts the oranges with our YOLO11n model and
+     sends back the annotated photo.
+5. **End of the visit**: the app uploads the full message log; the server checks it, **redoes every draw**,
+   estimates the kilograms with a 90 % range and **seals the report**, which comes back to the app and appears in
+   `/bo` (part 1).
+
+**See it without a phone**: screenshots of every screen in [`docs/report/img/`](docs/report/img/)
+(`field-*.jpg`: login, visits, prepare, walk, wand, sweep, result), the demo video, and the 12 sealed reports of
+part 1, produced by the same upload path.
+
+**Run it yourself (optional, needs [Flutter](https://docs.flutter.dev/get-started/install) 3.x)**, with the
+server of part 1 running:
+
+```bash
+cd software/field_app
+flutter pub get
+flutter run -d chrome          # in a browser: "Photo par arbre" mode with the computer's webcam or imported photos
+flutter build apk --release    # or build the Android app: build/app/outputs/flutter-apk/app-release.apk
+```
+Log in as `amine@ghalogram.tn`. On a phone, the server address is the computer's address on the same Wi-Fi
+(`ipconfig` on Windows), e.g. `http://192.168.1.20:8000`, not `localhost`; allow Python in the firewall if asked.
 
 ---
 
